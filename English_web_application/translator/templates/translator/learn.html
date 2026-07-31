@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Input Output</title>
+</head>
+<body>
+    <form method="POST">
+        {% csrf_token %}
+        <input type = "text" placeholder="sentence" name = "text" value = "{{ text }}">
+        <select name = "from">
+            <option value = "en" {%if from == "en"%} selected {%endif%}>
+                English
+            </option>
+            <option value = "fa" {%if from == "fa"%} selected {%endif%}>
+                Farsi
+            </option>
+        </select>
+        <br><br>
+        <h1>{{ translate }}</h1>
+        <br><br>
+        <input type = "text" name = "target" readonly value ="{{ translate }}">
+        <select name = "to">
+            <option value = "en" {%if to == "en"%} selected {%endif%}>
+                English
+            </option>
+            <option value = "fa" {%if to == "fa"%} selected {%endif%}>
+                Farsi
+            </option>
+        </select>
+        <br><br>
+        <button type = "submit">translate</button>
+    </form>
+    
+</body>
+</html>
