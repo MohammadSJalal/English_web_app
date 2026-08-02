@@ -49,6 +49,9 @@
                         </button>
                         <span class="input-line"></span>
                     </div>
+                    {% if error is not None %}
+                        <p class=".error-message.show">{{ error }}</p>
+                    {% endif %}
                     <span class="error-message" id="passwordError"></span>
                 </div>
 
