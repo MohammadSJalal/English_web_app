@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Dashboard - English Learning App</title>
+    <meta name="description" content="Track your English learning progress, vocabulary, and daily streaks.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
+    <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-header">
+                <div class="logo-icon">⚡</div>
+                <span class="brand-title">LinguaNeon</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">📚</span>
+                    <span>Lessons</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🔤</span>
+                    <span>Vocabulary</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🎧</span>
+                    <span>Listening</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🗣️</span>
+                    <span>Speaking</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🏆</span>
+                    <span>Leaderboard</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form method = "POST" action = "{% url 'Account:sign_out' %}">
+                    {% csrf_token %}
+                    <button type = "submit" class="logout-btn">
+                        <span class="nav-icon">🚪</span>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dashboard-main">
+            <!-- Top Bar Header -->
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>Welcome back, {{ full_name }} 👋</h1>
+                    <p>Keep your momentum going. You're on a roll!</p>
+                </div>
+                <div class="user-profile">
+                    <div class="streak-badge">
+                        <span>🔥 14 Day Streak</span>
+                    </div>
+                    <div class="user-avatar">
+                        <span>A</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Overview Grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-details">
+                        <span class="stat-value">B2</span>
+                        <span class="stat-label">Current Level</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-details">
+                        <span class="stat-value">482</span>
+                        <span class="stat-label">Words Learned</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-details">
+                        <span class="stat-value">18.5 hrs</span>
+                        <span class="stat-label">Time Spent</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-details">
+                        <span class="stat-value">1,450 XP</span>
+                        <span class="stat-label">Total Points</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Content Grid Section -->
+            <div class="content-grid">
+                <!-- Left Column: Active Learning Modules -->
+                <div class="main-column">
+                    <!-- Daily Goal Card -->
+                    <div class="dash-card daily-goal-card">
+                        <div class="card-header">
+                            <h3>Daily Goal</h3>
+                            <span class="goal-count">30 / 50 XP Today</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 60%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Continue Learning Card -->
+                    <div class="dash-card continue-card">
+                        <div class="card-header">
+                            <h3>Continue Learning</h3>
+                            <span class="tag neon-tag">Intermediate</span>
+                        </div>
+                        <div class="lesson-info">
+                            <h4>Business Idioms & Expressions</h4>
+                            <p>Master 10 essential phrasal verbs used in professional settings.</p>
+                        </div>
+                        <button type="button" class="btn dash-btn">
+                            <span class="btn-text">Resume Lesson</span>
+                            <span class="btn-glow"></span>
+                        </button>
+                    </div>
+
+                    <!-- Recommended Practice -->
+                    <div class="dash-card practice-card">
+                        <h3>Recommended Exercises</h3>
+                        <div class="exercise-list">
+                            <div class="exercise-item">
+                                <span class="ex-icon">🎧</span>
+                                <div class="ex-info">
+                                    <h5>Listening Practice</h5>
+                                    <p>BBC Podcast: Tech Trends (5 mins)</p>
+                                </div>
+                                <button type="button" class="btn-sm">Start</button>
+                            </div>
+                            <div class="exercise-item">
+                                <span class="ex-icon">🗣️</span>
+                                <div class="ex-info">
+                                    <h5>Pronunciation Drill</h5>
+                                    <p>Vowel Sounds & Stress Patterns</p>
+                                </div>
+                                <button type="button" class="btn-sm">Start</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Stats & Word of the Day -->
+                <aside class="right-column">
+                    <!-- Word of the Day -->
+                    <div class="dash-card wotd-card">
+                        <div class="card-header">
+                            <h3>Word of the Day</h3>
+                            <span class="phonetic">/ˈpɜː.sə.vɪər/</span>
+                        </div>
+                        <div class="word-content">
+                            <h2 class="neon-text">Persevere</h2>
+                            <span class="part-of-speech">verb</span>
+                            <p>"To continue in a course of action even in the face of difficulty."</p>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Progress Chart Placeholder -->
+                    <div class="dash-card activity-card">
+                        <h3>Weekly Activity</h3>
+                        <div class="chart-mock">
+                            <div class="chart-bar" style="--height: 40%;" data-day="M"></div>
+                            <div class="chart-bar" style="--height: 70%;" data-day="T"></div>
+                            <div class="chart-bar" style="--height: 90%;" data-day="W"></div>
+                            <div class="chart-bar" style="--height: 60%;" data-day="T"></div>
+                            <div class="chart-bar" style="--height: 100%;" data-day="F"></div>
+                            <div class="chart-bar" style="--height: 30%;" data-day="S"></div>
+                            <div class="chart-bar" style="--height: 80%;" data-day="S"></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- Glow Orbs in Background -->
+        <div class="background-effects">
+            <div class="glow-orb glow-orb-1"></div>
+            <div class="glow-orb glow-orb-2"></div>
+            <div class="glow-orb glow-orb-3"></div>
+        </div>
+    </div>
+    <script src="{% static 'JS/dashboard.js' %}"></script>
+</body>
+</html>

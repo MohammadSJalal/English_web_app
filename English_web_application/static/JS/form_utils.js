@@ -287,10 +287,10 @@ Form_utils.LoginFormBase = class LoginFormBase {
         const btn = e.currentTarget;
         const provider = btn.dataset.provider
             || (btn.classList.contains('google-btn') ? 'Google'
-              : btn.classList.contains('github-btn') ? 'GitHub'
-              : btn.classList.contains('facebook-btn') ? 'Facebook'
-              : btn.classList.contains('apple-btn') ? 'Apple'
-              : 'provider');
+            : btn.classList.contains('github-btn') ? 'GitHub'
+            : btn.classList.contains('facebook-btn') ? 'Facebook'
+            : btn.classList.contains('apple-btn') ? 'Apple'
+            : 'provider');
         Form_utils.showNotification(`Connecting to ${provider}...`, 'info', this.form);
     }
 

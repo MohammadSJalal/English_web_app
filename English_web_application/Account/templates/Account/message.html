@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Minimalist Forgot Password message sent</title>
+    <meta name="description" content="Dark-theme password reset success message with glowing neon accents, parallax orbs and crisp focus states.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
+    <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-icon">⚡</div>
+                <h2>{{ title }}</h2>
+                <p>{{ message }}</p>
+            </div>
+
+            <div class="signup-link">
+                <p>Remembered it? <a href="{% url 'Account:sign_in' %}">Sign in</a></p>
+                <p>New here? <a href="{% url 'Account:sign_up' %}">Create an account</a></p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <div class="success-icon">✓</div>
+                <h3>Check your inbox!</h3>
+                <p>We've sent a reset link to your email.</p>
+            </div>
+        </div>
+
+        <div class="background-effects">
+            <div class="glow-orb glow-orb-1"></div>
+            <div class="glow-orb glow-orb-2"></div>
+            <div class="glow-orb glow-orb-3"></div>
+        </div>
+    </div>
+
+    <script src="{% static 'JS/form_utils.js' %}"></script>
+    <script src="{% static 'JS/forgot_password_interactive.js' %}"></script>
+</body>
+</html>

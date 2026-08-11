@@ -15,29 +15,29 @@ body {
     justify-content: center;
     padding: 20px;
     line-height: 1.6;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
-/*.login-container {
+.login-container {
+    min-height: 100dvh;
     width: 100%;
-    max-width: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* Breathing room so upper/lower buttons aren't clipped */
+    padding: 3rem 1rem;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
     position: relative;
     z-index: 10;
-}*/
-
-.login-card {
-  width: 100%;
-  max-width: 440px; /* Standard sleek desktop card width */
-  margin: auto;     /* Keeps it perfectly centered while inside scroll view */
-  position: relative;
-  z-index: 10;
-
-  /* Optional: If the form is still too tall, allow internal scrolling */
-  max-height: calc(100vh - 4rem);
-  overflow-y: auto;
-}
-
-.login-card {
     background: #151520;
     border: 1px solid #2a2a35;
     border-radius: 16px;
@@ -45,7 +45,6 @@ body {
     box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.3),
         0 0 0 1px rgba(255, 255, 255, 0.05);
-    position: relative;
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaNeon — Learn English</title>
+    <meta name="description" content="Master English through listening, speaking, reading, and writing with LinguaNeon.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
+    <link rel="stylesheet" href="{% static 'CSS/home.css' %}">
+</head>
+<body class="home-page">
+    <div class="home-shell">
+        <header class="home-nav">
+            <a href="{% url 'Home:home' %}" class="nav-brand">
+                <span class="logo-mark">⚡</span>
+                <span class="brand-name">LinguaNeon</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#skills">Skills</a>
+                <a href="{% url 'Account:sign_up' %}" class="nav-ghost">Sign Up</a>
+                <a href="{% url 'Account:sign_in' %}" class="nav-signin">Sign In</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="hero-copy">
+                    <p class="brand-lockup">
+                        <span class="logo-mark">⚡</span>
+                        <span class="brand-name">LinguaNeon</span>
+                    </p>
+                    <h1 id="hero-title">Learn English that sticks</h1>
+                    <p class="hero-lead">Train all four skills with neon-clear lessons built for real conversation.</p>
+                    <div class="hero-actions">
+                        <a href="{% url 'Account:sign_up' %}" class="btn-primary">Start Learning</a>
+                        <a href="#skills" class="btn-secondary">Explore Skills</a>
+                    </div>
+                </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="hero-glow"></div>
+                    <div class="hero-ring hero-ring-1"></div>
+                    <div class="hero-ring hero-ring-2"></div>
+                    <div class="hero-orbit">
+                        <span>🎧</span>
+                        <span>🗣️</span>
+                        <span>📖</span>
+                        <span>✍️</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="skills" class="skills" aria-labelledby="skills-heading">
+                <div class="section-intro">
+                    <h2 id="skills-heading">Four skills. One path.</h2>
+                    <p>Build fluency by practicing the core language abilities every day.</p>
+                </div>
+
+                <article class="skill-panel skill-listening" id="listening">
+                    <div class="skill-media" aria-hidden="true">
+                        <span class="skill-glyph">🎧</span>
+                        <div class="skill-wave"></div>
+                    </div>
+                    <div class="skill-copy">
+                        <p class="skill-label">Listening</p>
+                        <h3>Tune your ear to real English</h3>
+                        <p>Train with podcasts, dialogues, and accent drills until everyday speech feels clear.</p>
+                        <a href="{% url 'Account:sign_in' %}" class="skill-cta">Practice Listening</a>
+                    </div>
+                </article>
+
+                <article class="skill-panel skill-speaking" id="speaking">
+                    <div class="skill-copy">
+                        <p class="skill-label">Speaking</p>
+                        <h3>Speak with confidence</h3>
+                        <p>Pronunciation drills and conversation prompts help you sound natural, not scripted.</p>
+                        <a href="{% url 'Account:sign_in' %}" class="skill-cta">Practice Speaking</a>
+                    </div>
+                    <div class="skill-media" aria-hidden="true">
+                        <span class="skill-glyph">🗣️</span>
+                        <div class="skill-pulse"></div>
+                    </div>
+                </article>
+
+                <article class="skill-panel skill-reading" id="reading">
+                    <div class="skill-media" aria-hidden="true">
+                        <span class="skill-glyph">📖</span>
+                        <div class="skill-lines"></div>
+                    </div>
+                    <div class="skill-copy">
+                        <p class="skill-label">Reading</p>
+                        <h3>Read smarter, remember more</h3>
+                        <p>Level-matched texts and vocabulary highlights turn reading into lasting knowledge.</p>
+                        <a href="{% url 'Account:sign_in' %}" class="skill-cta">Practice Reading</a>
+                    </div>
+                </article>
+
+                <article class="skill-panel skill-writing" id="writing">
+                    <div class="skill-copy">
+                        <p class="skill-label">Writing</p>
+                        <h3>Write clear, polished English</h3>
+                        <p>Guided exercises build grammar, tone, and structure for emails, essays, and more.</p>
+                        <a href="{% url 'Account:sign_in' %}" class="skill-cta">Practice Writing</a>
+                    </div>
+                    <div class="skill-media" aria-hidden="true">
+                        <span class="skill-glyph">✍️</span>
+                        <div class="skill-ink"></div>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <footer class="home-footer">
+            <div class="footer-brand">
+                <span class="logo-mark">⚡</span>
+                <span class="brand-name">LinguaNeon</span>
+            </div>
+            <div class="footer-links">
+                <a href="#skills">Skills</a>
+                <a href="{% url 'Account:sign_in' %}">Sign In</a>
+                <a href="{% url 'Account:sign_up' %}">Sign Up</a>
+                <a href="{% url 'Dashboard:dashboard' %}">Dashboard</a>
+            </div>
+            <p class="footer-copy">© 2026 LinguaNeon. Learn English with clarity.</p>
+        </footer>
+
+        <div class="background-effects" aria-hidden="true">
+            <div class="glow-orb glow-orb-1"></div>
+            <div class="glow-orb glow-orb-2"></div>
+            <div class="glow-orb glow-orb-3"></div>
+        </div>
+    </div>
+
+    <script src="{% static 'JS/home.js' %}"></script>
+</body>
+</html>
