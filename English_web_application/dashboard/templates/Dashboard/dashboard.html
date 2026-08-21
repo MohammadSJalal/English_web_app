@@ -13,6 +13,7 @@
 <body>
     <div class="dashboard-layout">
         <!-- Sidebar Navigation -->
+        {% block sliderbar %}
         <aside class="sidebar">
             <div class="brand-header">
                 <div class="logo-icon">⚡</div>
@@ -24,11 +25,15 @@
                     <span class="nav-icon">📊</span>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="nav-item">
+                <a href="{%url 'Lesson:lesson'%}" class="nav-item">
                     <span class="nav-icon">📚</span>
                     <span>Lessons</span>
                 </a>
-                <a href="#" class="nav-item">
+                <a href="{% url 'Translator:translator_page' %}" class="nav-item">
+                    <span class="nav-icon">🌐</span>
+                    <span>Translate</span>
+                </a>
+                <a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
                     <span class="nav-icon">🔤</span>
                     <span>Vocabulary</span>
                 </a>
@@ -56,8 +61,10 @@
                 </form>
             </div>
         </aside>
+        {% endblock %}
 
         <!-- Main Content Area -->
+        {% block main_content %}
         <main class="dashboard-main">
             <!-- Top Bar Header -->
             <header class="top-bar">
@@ -66,6 +73,10 @@
                     <p>Keep your momentum going. You're on a roll!</p>
                 </div>
                 <div class="user-profile">
+                    <a href="#" class="premium-btn">
+                        <span class="premium-icon">✦</span>
+                        <span>Premium</span>
+                    </a>
                     <div class="streak-badge">
                         <span>🔥 14 Day Streak</span>
                     </div>
@@ -193,7 +204,7 @@
                 </aside>
             </div>
         </main>
-
+        {% endblock %}
         <!-- Glow Orbs in Background -->
         <div class="background-effects">
             <div class="glow-orb glow-orb-1"></div>

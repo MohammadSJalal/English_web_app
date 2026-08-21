@@ -1,3 +1,9 @@
 from django.shortcuts import render
 
-# Create your views here.
+
+class Lessons:
+    def lesson_page(self,request):
+        return render(request,"Lesson/lesson.html")
+
+
+lessons = Lessons()

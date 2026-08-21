@@ -4,18 +4,23 @@ from django.contrib.auth import login , authenticate , logout
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_str,force_bytes
 from django.core.mail import send_mail
+from django.conf import settings
 from .models import User
 from django.urls import reverse
 import json
-# Create your views here.
-#views.py inside Account
+
 def sign_in(request):
     if request.method == "POST":
         email = request.POST.get("email")
         password = request.POST.get("password")
         user = authenticate(request,email = email, password = password)
+        remember = request.POST.get("remember")
         if user is not None:
             login(request,user)
+            if remember:
+                request.session.set_expiry(64800)
+            else:
+                request.session.set_expiry(0)
             return redirect("Dashboard:dashboard")
         return render(request,"Account/sign_in.html",{"error":"invalid email or passwrod"})
     return render(request,"Account/sign_in.html")
@@ -79,7 +84,7 @@ def reset_password(request,uid,token):
             user = User.objects.get(pk = uid)
             if default_token_generator.check_token(user,token):
                 new_password = request.POST.get("password")
-                #user.set_password(new_password)
+                user.set_password(new_password)
                 login(request,user)
                 return redirect("Dashboard:dashboard")
         except User.DoesNotExist:

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons - English Learning App</title>
+    <meta name="description" content="Browse your books and continue learning.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
+    <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/lesson.css' %}">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation (same as Dashboard) -->
+        <aside class="sidebar">
+            <div class="brand-header">
+                <div class="logo-icon">⚡</div>
+                <span class="brand-title">LinguaNeon</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{% url 'Dashboard:dashboard' %}" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'Lesson:lesson' %}" class="nav-item active">
+                    <span class="nav-icon">📚</span>
+                    <span>Lessons</span>
+                </a>
+                <a href="{% url 'Translator:translator_page' %}" class="nav-item">
+                    <span class="nav-icon">🌐</span>
+                    <span>Translate</span>
+                </a>
+                <a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
+                    <span class="nav-icon">🔤</span>
+                    <span>Vocabulary</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🎧</span>
+                    <span>Listening</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🗣️</span>
+                    <span>Speaking</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">🏆</span>
+                    <span>Leaderboard</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form method="POST" action="{% url 'Account:sign_out' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        <span class="nav-icon">🚪</span>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dashboard-main">
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>Your Books 📚</h1>
+                    <p>Pick up where you left off, or find something new.</p>
+                </div>
+                <a href="#" class="btn dash-btn explore-books-btn">
+                    <span class="btn-text">Explore Books</span>
+                    <span class="btn-glow"></span>
+                </a>
+            </header>
+
+            <!--
+                Expects a `books` context variable from the view, e.g.:
+                    context = {"books": Book.objects.all()}
+                Each book is assumed to have: .title, .level, .progress (0-100).
+                Adjust the field names below once your Book model is real.
+            -->
+            <section class="books-grid">
+                {% for book in books %}
+                    <a href="#" class="dash-card book-card">
+                        <div class="card-header">
+                            <h3>{{ book.title }}</h3>
+                            <span class="neon-tag">{{ book.level }}</span>
+                        </div>
+                        <p class="book-progress-label">{{ book.progress }}% complete</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="books-empty">No books yet — check back soon.</p>
+                {% endfor %}
+            </section>
+        </main>
+
+        <!-- Glow Orbs in Background -->
+        <div class="background-effects">
+            <div class="glow-orb glow-orb-1"></div>
+            <div class="glow-orb glow-orb-2"></div>
+            <div class="glow-orb glow-orb-3"></div>
+        </div>
+    </div>
+    <script src = "{% static 'JS/lesson.js' %}"></script>
+</body>
+</html>

@@ -1,7 +1,9 @@
+from django.contrib.auth.views import login_required
 from django.shortcuts import render
 from deep_translator import GoogleTranslator
 # Create your views here.
 
+@login_required
 def translator_page(request):
     context = {
         "from" : "en",
@@ -16,4 +18,4 @@ def translator_page(request):
         translator = GoogleTranslator(context["from"],context["to"])
         context["translate"] = translator.translate(context["text"])
 
-    return render(request,"translator/translator_page.html",context)
+    return render(request, "Translator/translator_page.html", context)
