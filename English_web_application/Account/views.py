@@ -5,7 +5,7 @@ from django.contrib.auth import login , authenticate , logout
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_str,force_bytes
 from django.core.mail import send_mail
-from django.contrib.auth import get_user_model
+
 from django.conf import settings
 from django.db import IntegrityError ,transaction
 from .models import User
@@ -21,16 +21,6 @@ def sign_in(request):
         # "Test@Example.com" at login won't match "test@example.com".
         email = (request.POST.get("email") or "").strip().lower()
         password = request.POST.get("password") or ""
-        User = get_user_model()
-
-        normalized_email = User.objects.normalize_email(email).strip()
-
-        # Case-insensitive check (recommended for emails)
-        exists = User.objects.filter(email__iexact=normalized_email).exists()
-        if not exists:
-            return render (request,
-                           "Account/message.html",
-                           {"title":"email not found","message":"the email does not exists"})
         # Checkbox is present (value "on") when checked, absent otherwise.
         remember = request.POST.get("remember") is not None
 

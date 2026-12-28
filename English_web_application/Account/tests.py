@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.conf import settings
 from requests import session
 from Account.models import User
 from unittest import mock
@@ -206,10 +207,7 @@ class SignUpViewTests(TestCase):
         # settings while old sessions reference it, get_user() breaks.
         self.assertIn(
             self.client.session[BACKEND_SESSION_KEY],
-            [
-                "django.contrib.auth.backends.ModelBackend",
-                "allauth.account.auth_backends.AuthenticationBackend",
-            ],
+            settings.AUTHENTICATION_BACKENDS,
         )
 
     def test_successful_signup_redirects_to_dashboard(self):
@@ -361,10 +359,7 @@ class SignInViewTests(TestCase):
         )
         self.assertIn(
             self.client.session[BACKEND_SESSION_KEY],
-            [
-                "django.contrib.auth.backends.ModelBackend",
-                "allauth.account.auth_backends.AuthenticationBackend",
-            ],
+            settings.AUTHENTICATION_BACKENDS,
         )
 
     # ---------------------------------------------------------------
