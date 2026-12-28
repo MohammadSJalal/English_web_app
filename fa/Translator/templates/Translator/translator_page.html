@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ترجمه - LinguaNeon</title>
-<meta content="ترجمه بین 12 تا از رایج ترین زبان های آموخته شده" name="description"/>
+<meta content="ترجمه بین انگلیسی و فارسی" name="description"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
 <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
 <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
@@ -65,7 +65,7 @@
 <header class="top-bar">
 <div class="welcome-text">
 <h1>ترجمه 🌐</h1>
-<p>سوئیچ بین 12 تا از رایج ترین زبان های آموخته شده</p>
+<p>ترجمه بین انگلیسی و فارسی</p>
 </div>
 </header>
 <section class="dash-card translator-card">
@@ -73,7 +73,7 @@
                     {% csrf_token %}
 
                     {% if error %}
-                        <p class="error-message show" role="alert">{% if error == 'Could not sign you in. Please try again.' %}ورود انجام نشد. لطفاً دوباره تلاش کنید.{% elif error == 'Email already registered.' %}ایمیل قبلا ثبت شده است.{% elif error == 'Full name, email and password are required.' %}نام کامل، ایمیل و رمز عبور مورد نیاز است.{% elif error == 'Passwords do not match.' %}پسوردها مطابقت ندارند.{% elif error == 'Translation is temporarily unavailable. Please try again.' %}ترجمه به طور موقت در دسترس نیست لطفا دوباره امتحان کنید.{% else %}{{ error }}{% endif %}</p>
+                        <p class="error-message show" role="alert">{% if error == 'Could not sign you in. Please try again.' %}ورود انجام نشد. لطفاً دوباره تلاش کنید.{% elif error == 'Email already registered.' %}ایمیل قبلا ثبت شده است.{% elif error == 'Full name, email and password are required.' %}نام کامل، ایمیل و رمز عبور مورد نیاز است.{% elif error == 'Passwords do not match.' %}پسوردها مطابقت ندارند.{% elif error == 'Translation is temporarily unavailable. Please try again.' %}ترجمه به طور موقت در دسترس نیست لطفا دوباره امتحان کنید.{% elif error == 'Text must be 5000 characters or fewer.' %}متن باید حداکثر ۵۰۰۰ نویسه باشد.{% else %}{{ error }}{% endif %}</p>
                     {% endif %}
 
                     <div class="language-row">
@@ -81,16 +81,6 @@
 <label for="sourceLang">از</label>
 <select id="sourceLang" name="from">
 <option value="en" {% if from == "en" %}selected{% endif %}>انگلیسی</option>
-<option value="es" {% if from == "es" %}selected{% endif %}>اسپانیایی</option>
-<option value="fr" {% if from == "fr" %}selected{% endif %}>فرانسوی</option>
-<option value="de" {% if from == "de" %}selected{% endif %}>آلمانی</option>
-<option value="it" {% if from == "it" %}selected{% endif %}>ایتالیایی</option>
-<option value="pt" {% if from == "pt" %}selected{% endif %}>پرتغالی</option>
-<option value="ru" {% if from == "ru" %}selected{% endif %}>روسی</option>
-<option value="zh" {% if from == "zh" %}selected{% endif %}>چینی</option>
-<option value="ja" {% if from == "ja" %}selected{% endif %}>ژاپنی</option>
-<option value="ko" {% if from == "ko" %}selected{% endif %}>کره‌ای</option>
-<option value="ar" {% if from == "ar" %}selected{% endif %}>عربی</option>
 <option value="fa" {% if from == "fa" %}selected{% endif %}>فارسی</option>
 </select>
 </div>
@@ -101,16 +91,6 @@
 <label for="targetLang">به</label>
 <select id="targetLang" name="to">
 <option value="en" {% if to == "en" %}selected{% endif %}>انگلیسی</option>
-<option value="es" {% if to == "es" %}selected{% endif %}>اسپانیایی</option>
-<option value="fr" {% if to == "fr" %}selected{% endif %}>فرانسوی</option>
-<option value="de" {% if to == "de" %}selected{% endif %}>آلمانی</option>
-<option value="it" {% if to == "it" %}selected{% endif %}>ایتالیایی</option>
-<option value="pt" {% if to == "pt" %}selected{% endif %}>پرتغالی</option>
-<option value="ru" {% if to == "ru" %}selected{% endif %}>روسی</option>
-<option value="zh" {% if to == "zh" %}selected{% endif %}>چینی</option>
-<option value="ja" {% if to == "ja" %}selected{% endif %}>ژاپنی</option>
-<option value="ko" {% if to == "ko" %}selected{% endif %}>کره‌ای</option>
-<option value="ar" {% if to == "ar" %}selected{% endif %}>عربی</option>
 <option value="fa" {% if to == "fa" %}selected{% endif %}>فارسی</option>
 </select>
 </div>
@@ -127,11 +107,11 @@
 </div>
 <div class="text-panels">
 <div class="text-panel">
-<textarea id="sourceText" name="text" placeholder="متنی را برای ترجمه تایپ یا جای‌گذاری کنید...">{{ text }}</textarea>
+<textarea id="sourceText" name="text" lang="{% if from == 'fa' %}fa{% else %}en{% endif %}" dir="{% if from == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="متنی را برای ترجمه تایپ یا جای‌گذاری کنید...">{{ text }}</textarea>
 <span class="char-count" id="sourceCharCount">0</span>
 </div>
 <div class="text-panel">
-<textarea id="targetText" name="translate" placeholder="ترجمه اینجا نمایش داده می‌شود" readonly="">{{ translate }}</textarea>
+<textarea id="targetText" name="translate" lang="{% if to == 'fa' %}fa{% else %}en{% endif %}" dir="{% if to == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="ترجمه اینجا نمایش داده می‌شود" readonly="">{{ translate }}</textarea>
 </div>
 </div>
 <div class="action-row">
