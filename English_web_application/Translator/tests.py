@@ -1,8 +1,10 @@
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+
+from .services import TranslationError
 
 
 class TranslatorViewTests(TestCase):
@@ -36,48 +38,46 @@ class TranslatorViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "Translator/translator_page.html")
         self.assertEqual(response.context["from"], "en")
-        self.assertEqual(response.context["to"], "en")
+        self.assertEqual(response.context["to"], "fa")
         self.assertEqual(response.context["text"], "")
         self.assertEqual(response.context["translate"], "")
 
-    @patch("Translator.views.GoogleTranslator")
-    def test_post_translates_text_and_preserves_context(self, translator_class):
-        translator = Mock()
-        translator.translate.return_value = "Bonjour le monde"
-        translator_class.return_value = translator
+    @patch("Translator.views.translate_text", return_value="سلام")
+    def test_post_translates_text_and_preserves_context(self, translate):
 
         response = self.client.post(
             self.url,
-            {"from": "en", "to": "fr", "text": "Hello world"},
+            {"from": "en", "to": "fa", "text": "Hello world"},
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "Translator/translator_page.html")
-        translator_class.assert_called_once_with(source="en", target="fr")
-        translator.translate.assert_called_once_with("Hello world")
+        translate.assert_called_once_with("Hello world", "en", "fa")
         self.assertEqual(response.context["from"], "en")
-        self.assertEqual(response.context["to"], "fr")
+        self.assertEqual(response.context["to"], "fa")
         self.assertEqual(response.context["text"], "Hello world")
-        self.assertEqual(response.context["translate"], "Bonjour le monde")
+        self.assertEqual(response.context["translate"], "سلام")
 
-    @patch("Translator.views.GoogleTranslator")
-    def test_empty_text_does_not_call_translation_api(self, translator_class):
+    @patch("Translator.views.translate_text")
+    def test_empty_text_does_not_call_translation_service(self, translate):
         response = self.client.post(
             self.url,
-            {"from": "en", "to": "fr", "text": "   "},
+            {"from": "en", "to": "fa", "text": "   "},
         )
 
         self.assertEqual(response.status_code, 200)
-        translator_class.assert_not_called()
+        translate.assert_not_called()
         self.assertEqual(response.context["translate"], "")
 
-    @patch("Translator.views.GoogleTranslator")
-    def test_translation_failure_renders_page_with_error(self, translator_class):
-        translator_class.side_effect = RuntimeError("API unavailable")
+    @patch(
+        "Translator.views.translate_text",
+        side_effect=TranslationError("Argos unavailable"),
+    )
+    def test_translation_failure_renders_page_with_error(self, translate):
 
         response = self.client.post(
             self.url,
-            {"from": "en", "to": "de", "text": "Hello"},
+            {"from": "en", "to": "fa", "text": "Hello"},
         )
 
         self.assertEqual(response.status_code, 200)
@@ -88,16 +88,23 @@ class TranslatorViewTests(TestCase):
         )
         self.assertEqual(response.context["translate"], "")
 
-    @patch("Translator.views.GoogleTranslator")
-    def test_missing_language_values_use_english_defaults(self, translator_class):
-        translator = Mock()
-        translator.translate.return_value = "Hello"
-        translator_class.return_value = translator
+    @patch("Translator.views.translate_text", return_value="سلام")
+    def test_missing_language_values_use_english_and_persian_defaults(self, translate):
 
         response = self.client.post(self.url, {"text": "Hello"})
 
         self.assertEqual(response.status_code, 200)
-        translator_class.assert_called_once_with(source="en", target="en")
+        translate.assert_called_once_with("Hello", "en", "fa")
         self.assertEqual(response.context["from"], "en")
-        self.assertEqual(response.context["to"], "en")
+        self.assertEqual(response.context["to"], "fa")
+
+    @patch("Translator.views.translate_text")
+    def test_rejects_text_over_5000_characters(self, translate):
+        response = self.client.post(self.url, {"text": "x" * 5001})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["error"], "Text must be 5000 characters or fewer."
+        )
+        translate.assert_not_called()
 

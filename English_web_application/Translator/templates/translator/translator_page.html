@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Translate - LinguaNeon</title>
-    <meta name="description" content="Translate between 12 of the most commonly learned languages.">
+    <meta name="description" content="Translate between English and Persian.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
     <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
@@ -67,7 +67,7 @@
             <header class="top-bar">
                 <div class="welcome-text">
                     <h1>Translate 🌐</h1>
-                    <p>Switch between 12 of the most commonly learned languages.</p>
+                    <p>Translate between English and Persian.</p>
                 </div>
             </header>
 
@@ -84,16 +84,6 @@
                             <label for="sourceLang">From</label>
                             <select id="sourceLang" name="from">
                                 <option value="en" {% if from == "en" %}selected{% endif %}>English</option>
-                                <option value="es" {% if from == "es" %}selected{% endif %}>Spanish</option>
-                                <option value="fr" {% if from == "fr" %}selected{% endif %}>French</option>
-                                <option value="de" {% if from == "de" %}selected{% endif %}>German</option>
-                                <option value="it" {% if from == "it" %}selected{% endif %}>Italian</option>
-                                <option value="pt" {% if from == "pt" %}selected{% endif %}>Portuguese</option>
-                                <option value="ru" {% if from == "ru" %}selected{% endif %}>Russian</option>
-                                <option value="zh" {% if from == "zh" %}selected{% endif %}>Chinese</option>
-                                <option value="ja" {% if from == "ja" %}selected{% endif %}>Japanese</option>
-                                <option value="ko" {% if from == "ko" %}selected{% endif %}>Korean</option>
-                                <option value="ar" {% if from == "ar" %}selected{% endif %}>Arabic</option>
                                 <option value="fa" {% if from == "fa" %}selected{% endif %}>Persian (Farsi)</option>
                             </select>
                         </div>
@@ -106,16 +96,6 @@
                             <label for="targetLang">To</label>
                             <select id="targetLang" name="to">
                                 <option value="en" {% if to == "en" %}selected{% endif %}>English</option>
-                                <option value="es" {% if to == "es" %}selected{% endif %}>Spanish</option>
-                                <option value="fr" {% if to == "fr" %}selected{% endif %}>French</option>
-                                <option value="de" {% if to == "de" %}selected{% endif %}>German</option>
-                                <option value="it" {% if to == "it" %}selected{% endif %}>Italian</option>
-                                <option value="pt" {% if to == "pt" %}selected{% endif %}>Portuguese</option>
-                                <option value="ru" {% if to == "ru" %}selected{% endif %}>Russian</option>
-                                <option value="zh" {% if to == "zh" %}selected{% endif %}>Chinese</option>
-                                <option value="ja" {% if to == "ja" %}selected{% endif %}>Japanese</option>
-                                <option value="ko" {% if to == "ko" %}selected{% endif %}>Korean</option>
-                                <option value="ar" {% if to == "ar" %}selected{% endif %}>Arabic</option>
                                 <option value="fa" {% if to == "fa" %}selected{% endif %}>Persian (Farsi)</option>
                             </select>
                         </div>
@@ -135,11 +115,11 @@
 
                     <div class="text-panels">
                         <div class="text-panel">
-                            <textarea id="sourceText" name="text" placeholder="Type or paste text to translate...">{{ text }}</textarea>
+                            <textarea id="sourceText" name="text" lang="{% if from == 'fa' %}fa{% else %}en{% endif %}" dir="{% if from == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="Type or paste text to translate...">{{ text }}</textarea>
                             <span class="char-count" id="sourceCharCount">0</span>
                         </div>
                         <div class="text-panel">
-                            <textarea id="targetText" name="translate" placeholder="Translation will appear here" readonly>{{ translate }}</textarea>
+                            <textarea id="targetText" name="translate" lang="{% if to == 'fa' %}fa{% else %}en{% endif %}" dir="{% if to == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="Translation will appear here" readonly>{{ translate }}</textarea>
                         </div>
                     </div>
 

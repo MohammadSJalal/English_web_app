@@ -52,6 +52,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const sourceLang = document.getElementById('sourceLang');
     const targetLang = document.getElementById('targetLang');
     const targetText = document.getElementById('targetText');
+    const updateTextDirection = () => {
+        if (sourceText && sourceLang) {
+            sourceText.lang = sourceLang.value;
+            sourceText.dir = sourceLang.value === 'fa' ? 'rtl' : 'ltr';
+        }
+        if (targetText && targetLang) {
+            targetText.lang = targetLang.value;
+            targetText.dir = targetLang.value === 'fa' ? 'rtl' : 'ltr';
+        }
+    };
+
+    updateTextDirection();
+    sourceLang?.addEventListener('change', updateTextDirection);
+    targetLang?.addEventListener('change', updateTextDirection);
 
     swapBtn?.addEventListener('click', () => {
         if (sourceLang && targetLang) {
@@ -65,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             targetText.value = temp;
             sourceText.dispatchEvent(new Event('input'));   // keep char count in sync
         }
+        updateTextDirection();
     });
 
     // ------------------------------------------
