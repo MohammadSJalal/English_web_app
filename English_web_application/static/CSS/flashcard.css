@@ -1,0 +1,481 @@
+/* =========================================================
+   Vocabulary Flashcards
+   Matches LinguaNeon dashboard.css glassmorphism & neon tokens
+   ========================================================= */
+
+.fc-shell,
+.fc-shell * {
+    box-sizing: border-box;
+}
+
+.fc-shell {
+    max-width: 760px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.fc-hidden {
+    display: none !important;
+}
+
+/* Header Score Pills */
+.fc-score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.fc-score-know {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
+}
+
+.fc-score-dont {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #f87171;
+}
+
+/* Progress Card */
+.fc-progress-card {
+    margin-bottom: 2rem;
+}
+
+/* Stage & Slide Transitions */
+.fc-stage {
+    position: relative;
+    min-height: 360px;
+    margin-bottom: 1.75rem;
+}
+
+.fc-slide {
+    display: none;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.fc-slide.is-active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.fc-slide.is-exit-know {
+    opacity: 0;
+    transform: translateX(48px) rotate(3deg);
+}
+
+.fc-slide.is-exit-dont {
+    opacity: 0;
+    transform: translateX(-48px) rotate(-3deg);
+}
+
+/* 3D Flip Card */
+.flashcard {
+    width: 100%;
+    height: 360px;
+    perspective: 1200px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 20px;
+}
+
+.flashcard:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 4px;
+}
+
+.flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.flashcard.is-flipped .flashcard-inner {
+    transform: rotateY(180deg);
+}
+
+.flashcard-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.75rem 2rem;
+    border-radius: 20px;
+    background: rgba(17, 24, 39, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(99, 102, 241, 0.12);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.flashcard:hover .flashcard-face {
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.4), 0 0 35px rgba(168, 85, 247, 0.2);
+}
+
+.flashcard-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(155deg, rgba(17, 24, 39, 0.85), rgba(49, 46, 129, 0.45));
+    border-color: rgba(168, 85, 247, 0.35);
+}
+
+.fc-back-tag {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(99, 102, 241, 0.45);
+    color: #a5b4fc;
+}
+
+.fc-face-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fc-card-num {
+    font-size: 0.85rem;
+    color: #9ca3af;
+    font-weight: 600;
+}
+
+.fc-face-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem 0;
+    overflow-y: auto;
+}
+
+.fc-word {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+    color: #f9fafb;
+    text-shadow: 0 0 24px rgba(168, 85, 247, 0.5);
+}
+
+.fc-phonetic {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+}
+
+.fc-meaning {
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    color: #fff;
+    margin: 0 0 0.5rem;
+    line-height: 1.35;
+}
+
+.fc-translation {
+    color: #c4b5fd;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+}
+
+.fc-example {
+    width: 100%;
+    max-width: 540px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.85rem 1.1rem;
+    margin-top: 0.5rem;
+}
+
+.fc-example-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #a5b4fc;
+    margin-bottom: 0.3rem;
+}
+
+.fc-example p {
+    margin: 0;
+    color: #d1d5db;
+    font-style: italic;
+    font-size: 0.95rem;
+}
+
+.fc-face-footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #9ca3af;
+}
+
+/* Keyboard Hint Badges */
+.fc-shell kbd {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    font-size: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #e5e7eb;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 5px;
+    vertical-align: middle;
+}
+
+/* Action Controls */
+.fc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.fc-action-btn {
+    flex: 1;
+    min-width: 180px;
+    max-width: 260px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.4rem;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fc-action-btn:active {
+    transform: scale(0.97);
+}
+
+.fc-action-btn:focus-visible,
+.fc-undo-btn:focus-visible,
+.fc-secondary-btn:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}
+
+.fc-btn-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.fc-btn-dont {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+.fc-btn-dont:hover {
+    background: rgba(239, 68, 68, 0.24);
+    border-color: rgba(239, 68, 68, 0.75);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
+}
+
+.fc-btn-know {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+}
+
+.fc-btn-know:hover {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(16, 185, 129, 0.75);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+}
+
+.fc-undo-btn {
+    padding: 0.75rem 1.1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d1d5db;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.fc-undo-btn:hover:not(:disabled) {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.35);
+    color: #fff;
+}
+
+.fc-undo-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* Summary & Empty State */
+.fc-summary,
+.fc-empty {
+    text-align: center;
+    padding: 2.5rem 2rem;
+}
+
+.fc-summary-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.fc-summary h2,
+.fc-empty h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.75rem;
+}
+
+.fc-summary-subtitle,
+.fc-empty p {
+    margin: 0 auto 1.75rem;
+    max-width: 440px;
+    color: #9ca3af;
+}
+
+.fc-summary-subtitle.is-saved {
+    color: #34d399;
+}
+
+.fc-summary-subtitle.is-error {
+    color: #f87171;
+}
+
+.fc-summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 460px;
+    margin: 0 auto 2rem;
+}
+
+.fc-summary-stat {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1rem 0.75rem;
+}
+
+.fc-sum-val {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin-bottom: 0.2rem;
+}
+
+.fc-text-know {
+    color: #34d399;
+}
+
+.fc-text-dont {
+    color: #f87171;
+}
+
+.fc-text-accent {
+    color: #c084fc;
+}
+
+.fc-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.fc-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    margin-top: 0;
+}
+
+.fc-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.35rem;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    color: #a5b4fc;
+    text-decoration: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fc-secondary-btn:hover {
+    background: rgba(99, 102, 241, 0.28);
+    color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .flashcard {
+        height: 330px;
+    }
+
+    .flashcard-face {
+        padding: 1.25rem;
+    }
+
+    .fc-controls {
+        gap: 0.75rem;
+    }
+
+    .fc-action-btn {
+        min-width: 0;
+        flex: 1 1 45%;
+        padding: 0.85rem 0.9rem;
+        font-size: 0.92rem;
+    }
+
+    .fc-action-btn kbd {
+        display: none;
+    }
+
+    .fc-undo-btn {
+        order: 3;
+        width: 100%;
+    }
+
+    .fc-summary-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fc-slide,
+    .flashcard-inner,
+    .flashcard-face,
+    .fc-action-btn,
+    .fc-undo-btn,
+    .fc-secondary-btn {
+        transition: none !important;
+    }
+}

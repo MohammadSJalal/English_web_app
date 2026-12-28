@@ -1,7 +1,8 @@
 from django.urls import path
-from . import views
+from .views import LeitnerView
 
 app_name = "Vocabulary"
+
 urlpatterns = [
-    path('', views.leitner, name='leitner'),
+    path("", LeitnerView.as_view(), name="leitner"),
 ]

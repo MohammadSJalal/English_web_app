@@ -33,7 +33,7 @@
                     <span class="nav-icon">🌐</span>
                     <span>Translate</span>
                 </a>
-                <a href="#" class="nav-item">
+                <a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
                     <span class="nav-icon">🔤</span>
                     <span>Vocabulary</span>
                 </a>
@@ -66,65 +66,168 @@
         <main class="dashboard-main">
             <header class="top-bar">
                 <div class="welcome-text">
-                    <h1>Translate 🌐</h1>
-                    <p>Translate between English and Persian.</p>
+                    <h1>Translate Studio 🌐</h1>
+                    <p>Translate seamlessly between English and Persian and save words to your review deck.</p>
+                </div>
+                <div class="user-profile">
+                    <span class="tr-status-pill" id="syncStatusPill" aria-live="polite">
+                        <span class="tr-status-dot"></span>
+                        <span id="syncStatusText">Ready</span>
+                    </span>
                 </div>
             </header>
 
-            <section class="dash-card translator-card">
-                <form method="POST" class="translator-form" id="translatorForm">
+            <section class="dash-card tr-studio">
+                <!--
+                    Optional async endpoints:
+                    - Add data-sync-url="{% url '...' %}" to batch-save toggled words via JSON POST (debounced + keepalive flush)
+                    - Add data-live-url="{% url '...' %}" to enable Google-style live translation (debounced + AbortController + cache)
+                -->
+                <form
+                    method="POST"
+                    class="translator-form"
+                    id="translatorForm"
+                    data-initial-favorited="{% if is_favorited %}true{% else %}false{% endif %}"
+                    data-sync-url=""
+                    data-live-url=""
+                >
                     {% csrf_token %}
 
+                    <!-- Hidden input preserves standard POST compatibility -->
+                    <input
+                        type="hidden"
+                        name="is_favorited"
+                        id="isFavorited"
+                        value="{% if is_favorited %}true{% else %}false{% endif %}"
+                    >
+
                     {% if error %}
-                        <p class="error-message show" role="alert">{{ error }}</p>
+                        <div class="tr-alert" role="alert">
+                            <span class="tr-alert-icon">!</span>
+                            <span>{{ error }}</span>
+                        </div>
                     {% endif %}
 
-                    <div class="language-row">
-                        <div class="lang-field">
-                            <label for="sourceLang">From</label>
-                            <select id="sourceLang" name="from">
+                    <!-- Integrated Language Toolbar -->
+                    <div class="tr-toolbar">
+                        <div class="tr-lang-slot">
+                            <label for="sourceLang" class="sr-only">From language</label>
+                            <select id="sourceLang" name="from" class="tr-lang-select">
                                 <option value="en" {% if from == "en" %}selected{% endif %}>English</option>
                                 <option value="fa" {% if from == "fa" %}selected{% endif %}>Persian (Farsi)</option>
                             </select>
                         </div>
 
-                        <button type="button" class="swap-btn" id="swapLangBtn" aria-label="Swap languages" title="Swap languages">
+                        <button
+                            type="button"
+                            class="tr-swap-btn"
+                            id="swapLangBtn"
+                            aria-label="Swap languages"
+                            title="Swap languages"
+                        >
                             <span class="swap-icon">⇄</span>
                         </button>
 
-                        <div class="lang-field">
-                            <label for="targetLang">To</label>
-                            <select id="targetLang" name="to">
+                        <div class="tr-lang-slot">
+                            <label for="targetLang" class="sr-only">To language</label>
+                            <select id="targetLang" name="to" class="tr-lang-select">
                                 <option value="en" {% if to == "en" %}selected{% endif %}>English</option>
                                 <option value="fa" {% if to == "fa" %}selected{% endif %}>Persian (Farsi)</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Star Button with Hidden Input -->
-                    <div class="star-btn-wrapper">
-                        <!-- HIDDEN INPUT - This sends the value to the server -->
-                        <input type="hidden" name="is_favorited" id="isFavorited" value="false">
+                    <!-- Split Glass Editor -->
+                    <div class="tr-panes">
+                        <!-- Source Pane -->
+                        <div class="tr-pane tr-pane-source">
+                            <div class="tr-pane-head">
+                                <span class="tr-pane-label" id="sourceLangBadge">
+                                    {% if from == "fa" %}Persian{% else %}English{% endif %}
+                                </span>
+                                <button
+                                    type="button"
+                                    class="tr-icon-btn"
+                                    id="clearSourceBtn"
+                                    aria-label="Clear text"
+                                    title="Clear text"
+                                >
+                                    Clear
+                                </button>
+                            </div>
 
-                        <button type="button" class="star-btn" id="favoriteBtn" aria-label="Save to favorites">
-                            <span class="btn-glow-star"></span>
-                            <span class="star-icon">⭐</span>
-                            <span class="star-text">Save</span>
-                        </button>
+                            <textarea
+                                id="sourceText"
+                                name="text"
+                                class="tr-textarea"
+                                maxlength="1000"
+                                lang="{% if from == 'fa' %}fa{% else %}en{% endif %}"
+                                dir="{% if from == 'fa' %}rtl{% else %}ltr{% endif %}"
+                                placeholder="Type or paste text to translate..."
+                            >{{ text }}</textarea>
+
+                            <div class="tr-pane-foot">
+                                <span class="tr-char-count">
+                                    <span id="sourceCharCount">0</span> / 1000
+                                </span>
+                                <span class="tr-hint">Ctrl + Enter to translate</span>
+                            </div>
+                        </div>
+
+                        <!-- Target Pane -->
+                        <div class="tr-pane tr-pane-target">
+                            <div class="tr-pane-head">
+                                <span class="tr-pane-label tr-label-accent" id="targetLangBadge">
+                                    {% if to == "en" %}English{% else %}Persian{% endif %}
+                                </span>
+
+                                <div class="tr-head-actions">
+                                    <button
+                                        type="button"
+                                        class="tr-icon-btn"
+                                        id="copyTargetBtn"
+                                        aria-label="Copy translation"
+                                        title="Copy translation"
+                                    >
+                                        Copy
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="tr-star-btn{% if is_favorited %} favorited{% endif %}"
+                                        id="favoriteBtn"
+                                        aria-pressed="{% if is_favorited %}true{% else %}false{% endif %}"
+                                        aria-label="Save word to review deck"
+                                    >
+                                        <span class="star-icon">{% if is_favorited %}★{% else %}☆{% endif %}</span>
+                                        <span class="star-text">{% if is_favorited %}Saved{% else %}Save{% endif %}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <textarea
+                                id="targetText"
+                                name="translate"
+                                class="tr-textarea tr-textarea-output"
+                                lang="{% if to == 'fa' %}fa{% else %}en{% endif %}"
+                                dir="{% if to == 'fa' %}rtl{% else %}ltr{% endif %}"
+                                placeholder="Translation will appear here..."
+                                readonly
+                            >{{ translate }}</textarea>
+
+                            <div class="tr-pane-foot">
+                                <span class="tr-live-note" id="translateStateText"></span>
+                                <span class="tr-queue-note" id="pendingQueueText"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="text-panels">
-                        <div class="text-panel">
-                            <textarea id="sourceText" name="text" lang="{% if from == 'fa' %}fa{% else %}en{% endif %}" dir="{% if from == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="Type or paste text to translate...">{{ text }}</textarea>
-                            <span class="char-count" id="sourceCharCount">0</span>
-                        </div>
-                        <div class="text-panel">
-                            <textarea id="targetText" name="translate" lang="{% if to == 'fa' %}fa{% else %}en{% endif %}" dir="{% if to == 'fa' %}rtl{% else %}ltr{% endif %}" placeholder="Translation will appear here" readonly>{{ translate }}</textarea>
-                        </div>
-                    </div>
-
-                    <div class="action-row">
-                        <button type="submit" class="btn dash-btn translate-btn">
+                    <!-- Bottom Action Bar -->
+                    <div class="tr-action-bar">
+                        <p class="tr-action-hint">
+                            Saved words are automatically debounced so rapid toggling won't overload the server.
+                        </p>
+                        <button type="submit" class="btn dash-btn tr-submit-btn">
                             <span class="btn-text">Translate</span>
                             <span class="btn-glow"></span>
                         </button>
@@ -141,42 +244,8 @@
         </div>
     </div>
 
+    <div class="dash-toast" id="trToast" role="status" aria-live="polite"></div>
+
     <script src="{% static 'JS/translator.js' %}"></script>
-    <script>
-        // Star (Favorite) Button Toggle with Hidden Input
-        const favoriteBtn = document.getElementById('favoriteBtn');
-        const isFavoritedInput = document.getElementById('isFavorited');
-
-        // Check if it was previously favorited (from server)
-        // You can set this from Django context
-        {% if is_favorited %}
-            favoriteBtn.classList.add('favorited');
-            isFavoritedInput.value = 'true';
-            favoriteBtn.querySelector('.star-text').textContent = 'Saved';
-        {% endif %}
-
-        if (favoriteBtn && isFavoritedInput) {
-            favoriteBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                this.classList.toggle('favorited');
-
-                // Update hidden input value (server will receive this)
-                if (this.classList.contains('favorited')) {
-                    isFavoritedInput.value = 'true';
-                    this.querySelector('.star-text').textContent = 'Saved';
-                    // Celebration effect
-                    this.style.animation = 'none';
-                    setTimeout(() => {
-                        this.style.animation = 'starPulse 0.6s ease';
-                    }, 10);
-                } else {
-                    isFavoritedInput.value = 'false';
-                    this.querySelector('.star-text').textContent = 'Save';
-                }
-
-                console.log('Favorite status:', isFavoritedInput.value);
-            });
-        }
-    </script>
 </body>
 </html>

@@ -1,0 +1,245 @@
+{% extends 'Dashboard/dashboard.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CSS/flashcard.css' %}">
+{% endblock %}
+
+{% block sliderbar %}
+<aside class="sidebar">
+    <div class="brand-header">
+        <div class="logo-icon">⚡</div>
+        <span class="brand-title">LinguaNeon</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="{% url 'Lesson:lesson' %}" class="nav-item">
+            <span class="nav-icon">📚</span>
+            <span>Lessons</span>
+        </a>
+        <a href="{% url 'Translator:translator_page' %}" class="nav-item">
+            <span class="nav-icon">🌐</span>
+            <span>Translate</span>
+        </a>
+        <a href="{% url 'Vocabulary:leitner' %}" class="nav-item active">
+            <span class="nav-icon">🔤</span>
+            <span>Vocabulary</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🎧</span>
+            <span>Listening</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🗣️</span>
+            <span>Speaking</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🏆</span>
+            <span>Leaderboard</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{% url 'Account:sign_out' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <span class="nav-icon">🚪</span>
+                <span>Sign Out</span>
+            </button>
+        </form>
+    </div>
+</aside>
+{% endblock %}
+
+{% block main_content %}
+<main class="dashboard-main">
+    <!-- Top Bar Header -->
+    <header class="top-bar">
+        <div class="welcome-text">
+            <h1>Vocabulary Flashcards 🔤</h1>
+            <p>Click the card to reveal the meaning, then mark whether you knew it.</p>
+        </div>
+        <div class="user-profile">
+            <div class="fc-score-pill fc-score-know" title="Words you know">
+                <span>✓</span>
+                <span id="fc-known-count">0</span>
+            </div>
+            <div class="fc-score-pill fc-score-dont" title="Words to review">
+                <span>✕</span>
+                <span id="fc-unknown-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    {% if flashcards %}
+    <section
+        class="fc-shell"
+        id="fc-app"
+        data-total="{{ flashcards|length }}"
+        data-submit-url="{{ submit_url|default:request.path }}"
+    >
+        <!-- CSRF token holder for JS POST request -->
+        <form id="fc-csrf-form" class="fc-hidden" method="POST">
+            {% csrf_token %}
+        </form>
+
+        <!-- Session Progress Card -->
+        <div class="dash-card fc-progress-card">
+            <div class="card-header">
+                <h3>Session Progress</h3>
+                <span class="goal-count" id="fc-progress-text">0 / {{ flashcards|length }} Reviewed</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="fc-progress-bar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard Deck (rendered by Django loop) -->
+        <div class="fc-stage" id="fc-stage">
+            {% for card in flashcards %}
+            <article
+                class="fc-slide{% if forloop.first %} is-active{% endif %}"
+                data-card-id="{{ card.id }}"
+                data-index="{{ forloop.counter0 }}"
+            >
+                <div
+                    class="flashcard"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Flip flashcard for {{ card.word }}"
+                >
+                    <div class="flashcard-inner">
+                        <!-- Front Face -->
+                        <div class="flashcard-face flashcard-front">
+                            <div class="fc-face-header">
+                                <span class="tag neon-tag">{{ card.level|default:"Vocabulary" }}</span>
+                                <span class="fc-card-num">{{ forloop.counter }} / {{ flashcards|length }}</span>
+                            </div>
+
+                            <div class="fc-face-body">
+                                <h2 class="neon-text fc-word">{{ card.word }}</h2>
+                                {% if card.phonetic %}
+                                <span class="phonetic fc-phonetic">{{ card.phonetic }}</span>
+                                {% endif %}
+                                {% if card.part_of_speech %}
+                                <span class="part-of-speech">{{ card.part_of_speech }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="fc-face-footer">
+                                <span>Click card or press <kbd>Space</kbd> to flip</span>
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="flashcard-face flashcard-back">
+                            <div class="fc-face-header">
+                                <span class="tag neon-tag fc-back-tag">Meaning</span>
+                                <span class="fc-card-num">{{ card.word }}</span>
+                            </div>
+
+                            <div class="fc-face-body">
+                                <h3 class="fc-meaning">{{ card.meaning }}</h3>
+                                {% if card.translation %}
+                                <p class="fc-translation">{{ card.translation }}</p>
+                                {% endif %}
+                                {% if card.example %}
+                                <div class="fc-example">
+                                    <span class="fc-example-label">Example</span>
+                                    <p>"{{ card.example }}"</p>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="fc-face-footer">
+                                <span>Click card to flip back</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Action Controls -->
+        <div class="fc-controls" id="fc-controls">
+            <button type="button" class="fc-action-btn fc-btn-dont" id="fc-btn-dont">
+                <span class="fc-btn-icon">✕</span>
+                <span>I don't know</span>
+                <kbd>←</kbd>
+            </button>
+
+            <button type="button" class="fc-undo-btn" id="fc-btn-undo" disabled title="Go back to previous card">
+                ↩ Undo
+            </button>
+
+            <button type="button" class="fc-action-btn fc-btn-know" id="fc-btn-know">
+                <span class="fc-btn-icon">✓</span>
+                <span>I know</span>
+                <kbd>→</kbd>
+            </button>
+        </div>
+
+        <!-- Completion Summary Card (shown after last card) -->
+        <div class="dash-card fc-summary fc-hidden" id="fc-summary">
+            <div class="fc-summary-icon">🎉</div>
+            <h2>Session Complete!</h2>
+            <p class="fc-summary-subtitle" id="fc-save-status">Saving your progress...</p>
+
+            <div class="fc-summary-stats">
+                <div class="fc-summary-stat">
+                    <span class="fc-sum-val fc-text-know" id="fc-sum-known">0</span>
+                    <span class="stat-label">I Know</span>
+                </div>
+                <div class="fc-summary-stat">
+                    <span class="fc-sum-val fc-text-dont" id="fc-sum-unknown">0</span>
+                    <span class="stat-label">I Don't Know</span>
+                </div>
+                <div class="fc-summary-stat">
+                    <span class="fc-sum-val fc-text-accent" id="fc-sum-accuracy">0%</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+            </div>
+
+            <div class="fc-summary-actions">
+                <button type="button" class="fc-secondary-btn fc-hidden" id="fc-btn-retry-save">
+                    Retry Save
+                </button>
+                <a href="{{ request.path }}" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Practice Again</span>
+                    <span class="btn-glow"></span>
+                </a>
+                <a href="{% url 'Vocabulary:leitner' %}" class="fc-secondary-btn">
+                    Back to Vocabulary
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% else %}
+    <!-- Empty State -->
+    <section class="fc-shell">
+        <div class="dash-card fc-empty">
+            <div class="fc-summary-icon">✨</div>
+            <h2>All caught up!</h2>
+            <p>There are no flashcards due for review right now. Check back later or add new words.</p>
+            <a href="{% url 'Lesson:lesson' %}" class="btn dash-btn fc-link-btn">
+                <span class="btn-text">Explore Lessons</span>
+                <span class="btn-glow"></span>
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Toast Notification -->
+    <div class="dash-toast" id="fc-toast" role="status" aria-live="polite"></div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'JS/flashcard.js' %}"></script>
+{% endblock %}
