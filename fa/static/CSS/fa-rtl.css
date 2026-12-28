@@ -1,0 +1,56 @@
+html[lang="fa"], html[lang="fa"] body {
+  direction: rtl;
+  text-align: right;
+  font-family: "Vazirmatn", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+}
+
+html[lang="fa"] body,
+html[lang="fa"] button,
+html[lang="fa"] input,
+html[lang="fa"] select,
+html[lang="fa"] textarea {
+  font-family: "Vazirmatn", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+}
+
+html[lang="fa"] .sidebar-nav,
+html[lang="fa"] .nav-links,
+html[lang="fa"] .footer-links,
+html[lang="fa"] .form-options,
+html[lang="fa"] .language-row,
+html[lang="fa"] .action-row {
+  direction: rtl;
+}
+
+html[lang="fa"] ul,
+html[lang="fa"] ol {
+  padding-inline-start: 1.5em;
+  padding-inline-end: 0;
+}
+
+html[lang="fa"] .sidebar,
+html[lang="fa"] .login-card,
+html[lang="fa"] .dashboard-main,
+html[lang="fa"] .translator-card,
+html[lang="fa"] .skill-copy,
+html[lang="fa"] .welcome-text {
+  text-align: right;
+}
+
+html[lang="fa"] input,
+html[lang="fa"] textarea,
+html[lang="fa"] select {
+  direction: rtl;
+  text-align: right;
+}
+
+html[lang="fa"] code,
+html[lang="fa"] pre,
+html[lang="fa"] math,
+html[lang="fa"] .MathJax,
+html[lang="fa"] .mjx-container,
+html[lang="fa"] .katex,
+html[lang="fa"] [dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}

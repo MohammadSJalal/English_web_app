@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+{% load static %}
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LinguaNeon — یادگیری زبان انگلیسی</title>
+<meta content="با LinguaNeon و از راه گوش‌دادن، صحبت‌کردن، خواندن و نوشتن بر زبان انگلیسی مسلط شوید." name="description"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="{% static 'CSS/home.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body class="home-page">
+<div class="home-shell">
+<header class="home-nav">
+<a href="{% url 'Home:home' %}" class="nav-brand">
+<span class="logo-mark">⚡</span>
+<span class="brand-name">LinguaNeon</span>
+</a>
+<nav aria-label="مقدماتی" class="nav-links">
+<a href="#skills">مهارت های مهارت</a>
+<a href="{% url 'Account:sign_up' %}" class="nav-ghost">ثبت‌نام</a>
+<a href="{% url 'Account:sign_in' %}" class="nav-signin">ورود</a>
+</nav>
+</header>
+<main>
+<section aria-labelledby="hero-title" class="hero">
+<div class="hero-copy">
+<p class="brand-lockup">
+<span class="logo-mark">⚡</span>
+<span class="brand-name">LinguaNeon</span>
+</p>
+<h1 id="hero-title">انگلیسی یاد بگیرید که</h1>
+<p class="hero-lead">آموزش همه چهار مهارت با درس های روشن نئون برای مکالمه واقعی.</p>
+<div class="hero-actions">
+<a href="{% url 'Account:sign_up' %}" class="btn-primary">شروع یادگیری</a>
+<a class="btn-secondary" href="#skills">مهارت های کاوش</a>
+</div>
+</div>
+<div aria-hidden="true" class="hero-visual">
+<div class="hero-glow"></div>
+<div class="hero-ring hero-ring-1"></div>
+<div class="hero-ring hero-ring-2"></div>
+<div class="hero-orbit">
+<span>🎧</span>
+<span>🗣️</span>
+<span>📖</span>
+<span>✍️</span>
+</div>
+</div>
+</section>
+<section aria-labelledby="skills-heading" class="skills" id="skills">
+<div class="section-intro">
+<h2 id="skills-heading">چهار مهارت</h2>
+<p>ایجاد تسلط با تمرین توانایی های زبان اصلی هر روز.</p>
+</div>
+<article class="skill-panel skill-listening" id="listening">
+<div aria-hidden="true" class="skill-media">
+<span class="skill-glyph">🎧</span>
+<div class="skill-wave"></div>
+</div>
+<div class="skill-copy">
+<p class="skill-label">شنیداری</p>
+<h3>گوش خود را به انگلیسی واقعی برسانید</h3>
+<p>آموزش با پادکست ها، مکالمات و تمرین های لهجه تا زمانی که سخنرانی روزمره روشن است.</p>
+<a href="{% url 'Account:sign_in' %}" class="skill-cta">تمرین گوش دادن</a>
+</div>
+</article>
+<article class="skill-panel skill-speaking" id="speaking">
+<div class="skill-copy">
+<p class="skill-label">گفتاری</p>
+<h3>با اعتماد به نفس صحبت کنید</h3>
+<p>تمرین ها و مکالمات به شما کمک می کند تا طبیعی به نظر برسید، نه اسکریپت.</p>
+<a href="{% url 'Account:sign_in' %}" class="skill-cta">تمرین گفتار</a>
+</div>
+<div aria-hidden="true" class="skill-media">
+<span class="skill-glyph">🗣️</span>
+<div class="skill-pulse"></div>
+</div>
+</article>
+<article class="skill-panel skill-reading" id="reading">
+<div aria-hidden="true" class="skill-media">
+<span class="skill-glyph">📖</span>
+<div class="skill-lines"></div>
+</div>
+<div class="skill-copy">
+<p class="skill-label">خواندن</p>
+<h3>باهوش تر بخوانید، بیشتر به یاد داشته باشید</h3>
+<p>متون و واژگان سطح مطابقت داده شده خواندن را به دانش پایدار تبدیل می کند.</p>
+<a href="{% url 'Account:sign_in' %}" class="skill-cta">تمرین خواندن</a>
+</div>
+</article>
+<article class="skill-panel skill-writing" id="writing">
+<div class="skill-copy">
+<p class="skill-label">نوشتن</p>
+<h3>نوشتن واضح و تمیز انگلیسی</h3>
+<p>تمرینات راهنمای ساخت دستور زبان، لحن و ساختار برای ایمیل ها، مقالات و موارد دیگر.</p>
+<a href="{% url 'Account:sign_in' %}" class="skill-cta">تمرین نوشتن</a>
+</div>
+<div aria-hidden="true" class="skill-media">
+<span class="skill-glyph">✍️</span>
+<div class="skill-ink"></div>
+</div>
+</article>
+</section>
+</main>
+<footer class="home-footer">
+<div class="footer-brand">
+<span class="logo-mark">⚡</span>
+<span class="brand-name">LinguaNeon</span>
+</div>
+<div class="footer-links">
+<a href="#skills">مهارت های مهارت</a>
+<a href="{% url 'Account:sign_in' %}">ورود</a>
+<a href="{% url 'Account:sign_up' %}">ثبت‌نام</a>
+<a href="{% url 'Dashboard:dashboard' %}">داشبورد</a>
+</div>
+<p class="footer-copy">© 2026 LinguaNeon. زبان انگلیسی را روشن و دقیق بیاموزید.</p>
+</footer>
+<div aria-hidden="true" class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src="{% static 'JS/home.js' %}"></script>
+</body>
+</html>

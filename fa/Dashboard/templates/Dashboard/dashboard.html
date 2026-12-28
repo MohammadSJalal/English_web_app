@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa">
+{% load static %}
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>داشبورد نئون - برنامه یادگیری انگلیسی</title>
+<meta content="پیگیری پیشرفت یادگیری انگلیسی، واژگان و خطوط روزانه." name="description"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body>
+<div class="dashboard-layout">
+<!-- Sidebar Navigation -->
+        {% block sliderbar %}
+        <aside class="sidebar">
+<div class="brand-header">
+<div class="logo-icon">⚡</div>
+<span class="brand-title">LinguaNeon</span>
+</div>
+<nav class="sidebar-nav">
+<a class="nav-item active" href="#">
+<span class="nav-icon">📊</span>
+<span>داشبورد</span>
+</a>
+<a href="{%url 'Lesson:lesson'%}" class="nav-item">
+<span class="nav-icon">📚</span>
+<span>درس‌ها</span>
+</a>
+<a href="{% url 'Translator:translator_page' %}" class="nav-item">
+<span class="nav-icon">🌐</span>
+<span>ترجمه</span>
+</a>
+<a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
+<span class="nav-icon">🔤</span>
+<span>واژگان</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🎧</span>
+<span>شنیداری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🗣️</span>
+<span>گفتاری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🏆</span>
+<span>جدول امتیازات</span>
+</a>
+</nav>
+<div class="sidebar-footer">
+<form method = "POST" action = "{% url 'Account:sign_out' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">
+<span class="nav-icon">🚪</span>
+<span>خروج</span>
+</button>
+</form>
+</div>
+</aside>
+        {% endblock %}
+
+        <!-- Main Content Area -->
+        {% block main_content %}
+        <main class="dashboard-main">
+<!-- Top Bar Header -->
+<header class="top-bar">
+<div class="welcome-text">
+<h1>خوش آمدید، {{ full_name }} 👋</h1>
+<p>حرکت خود را ادامه دهید، شما در یک رول هستید!</p>
+</div>
+<div class="user-profile">
+<a class="premium-btn" href="#">
+<span class="premium-icon">✦</span>
+<span>حق بیمه</span>
+</a>
+<div class="streak-badge">
+<span>🔥 ۱۴ روز پیاپی</span>
+</div>
+<div class="user-avatar">
+<span>A</span>
+</div>
+</div>
+</header>
+<!-- Stats Overview Grid -->
+<section class="stats-grid">
+<div class="stat-card">
+<div class="stat-icon">🎯</div>
+<div class="stat-details">
+<span class="stat-value">B2</span>
+<span class="stat-label">سطح فعلی</span>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">📖</div>
+<div class="stat-details">
+<span class="stat-value">482</span>
+<span class="stat-label">واژگان آموخته‌شده</span>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">⏱️</div>
+<div class="stat-details">
+<span class="stat-value">۱۸٫۵ ساعت</span>
+<span class="stat-label">زمان صرف‌شده</span>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">⚡</div>
+<div class="stat-details">
+<span class="stat-value">1,450 XP</span>
+<span class="stat-label">امتیاز کل</span>
+</div>
+</div>
+</section>
+<!-- Content Grid Section -->
+<div class="content-grid">
+<!-- Left Column: Active Learning Modules -->
+<div class="main-column">
+<!-- Daily Goal Card -->
+<div class="dash-card daily-goal-card">
+<div class="card-header">
+<h3>هدف روزانه</h3>
+<span class="goal-count">30 / 50 XP امروز</span>
+</div>
+<div class="progress-bar-container">
+<div class="progress-bar" style="width: 60%;"></div>
+</div>
+</div>
+<!-- Continue Learning Card -->
+<div class="dash-card continue-card">
+<div class="card-header">
+<h3>ادامه یادگیری</h3>
+<span class="tag neon-tag">متوسط</span>
+</div>
+<div class="lesson-info">
+<h4>اصطلاحات و عبارت‌های کسب‌وکار</h4>
+<p>کارشناسی ارشد 10 افعال ضروری در تنظیمات حرفه ای استفاده می شود.</p>
+</div>
+<button class="btn dash-btn" type="button">
+<span class="btn-text">درس مقدماتی</span>
+<span class="btn-glow"></span>
+</button>
+</div>
+<!-- Recommended Practice -->
+<div class="dash-card practice-card">
+<h3>تمرین‌های پیشنهادی</h3>
+<div class="exercise-list">
+<div class="exercise-item">
+<span class="ex-icon">🎧</span>
+<div class="ex-info">
+<h5>تمرین شنیداری</h5>
+<p>پادکست BBC: روندهای فناوری (۵ دقیقه)</p>
+</div>
+<button class="btn-sm" type="button">شروع کار</button>
+</div>
+<div class="exercise-item">
+<span class="ex-icon">🗣️</span>
+<div class="ex-info">
+<h5>تمرین تلفظ</h5>
+<p>الگوهای صوتی و استرس</p>
+</div>
+<button class="btn-sm" type="button">شروع کار</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Quick Stats & Word of the Day -->
+<aside class="right-column">
+<!-- Word of the Day -->
+<div class="dash-card wotd-card">
+<div class="card-header">
+<h3>واژه روز</h3>
+<span class="phonetic">/ˈpɜː.sə.vɪər/</span>
+</div>
+<div class="word-content">
+<h2 class="neon-text">آزار</h2>
+<span class="part-of-speech">فعل افعال</span>
+<p>ادامه دادن در یک دوره عمل حتی در مواجهه با مشکل.»</p>
+</div>
+</div>
+<!-- Weekly Progress Chart Placeholder -->
+<div class="dash-card activity-card">
+<h3>فعالیت هفتگی</h3>
+<div class="chart-mock">
+<div class="chart-bar" data-day="M" style="--height: 40%;"></div>
+<div class="chart-bar" data-day="T" style="--height: 70%;"></div>
+<div class="chart-bar" data-day="W" style="--height: 90%;"></div>
+<div class="chart-bar" data-day="T" style="--height: 60%;"></div>
+<div class="chart-bar" data-day="F" style="--height: 100%;"></div>
+<div class="chart-bar" data-day="S" style="--height: 30%;"></div>
+<div class="chart-bar" data-day="S" style="--height: 80%;"></div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+        {% endblock %}
+        <!-- Glow Orbs in Background -->
+<div class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src="{% static 'JS/dashboard.js' %}"></script>
+</body>
+</html>

@@ -51,9 +51,11 @@ INSTALLED_APPS = [
 ]
 
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
-    "allauth.account.auth_backends.AuthenticationBackend",
+    "Account.backends.CaseInsensitiveModelBackend"
 ]
+#"django.contrib.auth.backends.ModelBackend"
+#"allauth.account.auth_backends.AuthenticationBackend"
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -135,6 +137,10 @@ USE_TZ = True
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
+
+TRANSLATOR_ENGINE = "argos"
+TRANSLATOR_SOURCE_LANG = "en"
+TRANSLATOR_TARGET_LANG = "fa"
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/

@@ -1,0 +1,29 @@
+{
+  "error": {
+    "Could not sign you in. Please try again.": "ورود انجام نشد. لطفاً دوباره تلاش کنید.",
+    "Email already registered.": "ایمیل قبلا ثبت شده است.",
+    "Full name, email and password are required.": "نام کامل، ایمیل و رمز عبور مورد نیاز است.",
+    "Passwords do not match.": "پسوردها مطابقت ندارند.",
+    "Translation is temporarily unavailable. Please try again.": "ترجمه به طور موقت در دسترس نیست لطفا دوباره امتحان کنید."
+  },
+  "message": {
+    "password or email is invalid": "رمز عبور یا ایمیل بی اعتبار است",
+    "something went wrong with your link.": "چیزی با لینک شما اشتباه کرد.",
+    "that link has expired. please request a new one.": "این لینک منقضی شده است لطفا درخواست یک جدید.",
+    "the email does not exists": "ایمیل وجود ندارد",
+    "this email hasn't signed up": "این ایمیل امضا نشده است",
+    "this link is invalid. please request a new reset link.": "این لینک بی اعتبار است، لطفا یک لینک تنظیم مجدد جدید درخواست کنید.",
+    "this password does not match": "این رمز عبور مطابقت ندارد",
+    "we sent a reset password link to your account. click it and reset your password. notice it may be stuck in your spam folder.": "ما یک لینک رمز عبور مجدد را به حساب شما ارسال کردیم. روی آن کلیک کنید و رمز عبور خود را تنظیم کنید.توجه کنید که ممکن است در پوشه اسپم شما گیر افتاده باشد.",
+    "your reset link has expired. please request a new one.": "لینک تنظیم شده شما منقضی شده است لطفا درخواست یک جدید."
+  },
+  "title": {
+    "Invalid email or password.": "ایمیل یا گذرواژه نادرست است.",
+    "email not found": "ایمیل پیدا نشد",
+    "expired link": "پیوند منقضی شده",
+    "invalid link": "لینک های نامعتبر",
+    "passwords don't match": "پسوردها مطابقت ندارند",
+    "success message": "پیام موفقیت",
+    "user doesn't exist": "کاربر وجود ندارد"
+  }
+}

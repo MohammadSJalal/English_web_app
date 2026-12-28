@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+{% load static %}
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>پیام ارسال پیوند بازیابی گذرواژه</title>
+<meta content="پیام موفقیت بازنشانی گذرواژه با تم تیره و جلوه‌های نئونی درخشان." name="description"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body>
+<div class="login-container">
+<div class="login-card">
+<div class="login-header">
+<div class="logo-icon">⚡</div>
+<h2>{% if title == 'Invalid email or password.' %}ایمیل یا گذرواژه نادرست است.{% elif title == 'email not found' %}ایمیل پیدا نشد{% elif title == 'expired link' %}پیوند منقضی شده{% elif title == 'invalid link' %}لینک های نامعتبر{% elif title == "passwords don't match" %}پسوردها مطابقت ندارند{% elif title == 'success message' %}پیام موفقیت{% elif title == "user doesn't exist" %}کاربر وجود ندارد{% else %}{{ title }}{% endif %}</h2>
+<p>{% if message == 'password or email is invalid' %}رمز عبور یا ایمیل بی اعتبار است{% elif message == 'something went wrong with your link.' %}چیزی با لینک شما اشتباه کرد.{% elif message == 'that link has expired. please request a new one.' %}این لینک منقضی شده است لطفا درخواست یک جدید.{% elif message == 'the email does not exists' %}ایمیل وجود ندارد{% elif message == "this email hasn't signed up" %}این ایمیل امضا نشده است{% elif message == 'this link is invalid. please request a new reset link.' %}این لینک بی اعتبار است، لطفا یک لینک تنظیم مجدد جدید درخواست کنید.{% elif message == 'this password does not match' %}این رمز عبور مطابقت ندارد{% elif message == 'we sent a reset password link to your account. click it and reset your password. notice it may be stuck in your spam folder.' %}ما یک لینک رمز عبور مجدد را به حساب شما ارسال کردیم. روی آن کلیک کنید و رمز عبور خود را تنظیم کنید.توجه کنید که ممکن است در پوشه اسپم شما گیر افتاده باشد.{% elif message == 'your reset link has expired. please request a new one.' %}لینک تنظیم شده شما منقضی شده است لطفا درخواست یک جدید.{% else %}{{ message }}{% endif %}</p>
+</div>
+<div class="signup-link">
+<p>یادتان آمد؟ <a href="{% url 'Account:sign_in' %}">ورود</a></p>
+<p>تازه‌وارد هستید؟ <a href="{% url 'Account:sign_up' %}">ایجاد حساب کاربری</a></p>
+</div>
+<div class="success-message" id="successMessage">
+<div class="success-icon">✓</div>
+<h3>صندوق ورودی خود را چک کنید!</h3>
+<p>ما یک لینک مجدد به ایمیل شما ارسال کرده ایم.</p>
+</div>
+</div>
+<div class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src="{% static 'JS/form_utils.js' %}"></script>
+<script src="{% static 'JS/forgot_password_interactive.js' %}"></script>
+</body>
+</html>

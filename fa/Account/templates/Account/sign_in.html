@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+{% load static %}
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فرم ورود</title>
+<meta content="فرم ورود با تم تیره، جلوه‌های نئونی درخشان و حالت‌های واضح هنگام تمرکز." name="description"/>
+<meta content="Aigars Silkalns / Colorlib" name="author"/>
+<link href="https://preview.colorlib.com/theme/login-forms/forms/neon/" rel="canonical"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<meta content="website" property="og:type"/>
+<meta content="فرم ورود" property="og:title"/>
+<meta content="فرم ورود با تم تیره، جلوه‌های نئونی درخشان و حالت‌های واضح هنگام تمرکز." property="og:description"/>
+<meta content="https://preview.colorlib.com/theme/login-forms/forms/neon/" property="og:url"/>
+<meta content="https://preview.colorlib.com/theme/login-forms/assets/screenshots/neon.png" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="فرم ورود" name="twitter:title"/>
+<meta content="فرم ورود با تم تیره، جلوه‌های نئونی درخشان و حالت‌های واضح هنگام تمرکز." name="twitter:description"/>
+<meta content="https://preview.colorlib.com/theme/login-forms/assets/screenshots/neon.png" name="twitter:image"/>
+<link rel="stylesheet" href= "{% static 'CSS/sign_up_in_style.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body>
+<div class="login-container">
+<div class="login-card">
+<div class="login-header">
+<div class="logo-icon">⚡</div>
+<h2>ورود</h2>
+<p>دسترسی به حساب شما</p>
+</div>
+<form class="login-form" id="loginForm" method="POST" novalidate="">
+                {% csrf_token %}
+                <div class="form-group">
+<div class="input-wrapper">
+<input autocomplete="email" id="email" name="email" required="" type="email"/>
+<label for="email">ایمیل</label>
+<span class="input-line"></span>
+</div>
+<span class="error-message" id="emailError"></span>
+</div>
+<div class="form-group">
+<div class="input-wrapper password-wrapper">
+<input autocomplete="current-password" id="password" name="password" required="" type="password"/>
+<label for="password">گذرواژه</label>
+<button aria-label="تغییر نمایش گذرواژه" class="password-toggle" id="passwordToggle" type="button">
+<span class="toggle-icon"></span>
+</button>
+<span class="input-line"></span>
+</div>
+                    {% if error is not None %}
+                        <p class=".error-message.show">{% if error == 'Could not sign you in. Please try again.' %}ورود انجام نشد. لطفاً دوباره تلاش کنید.{% elif error == 'Email already registered.' %}ایمیل قبلا ثبت شده است.{% elif error == 'Full name, email and password are required.' %}نام کامل، ایمیل و رمز عبور مورد نیاز است.{% elif error == 'Passwords do not match.' %}پسوردها مطابقت ندارند.{% elif error == 'Translation is temporarily unavailable. Please try again.' %}ترجمه به طور موقت در دسترس نیست لطفا دوباره امتحان کنید.{% else %}{{ error }}{% endif %}</p>
+                    {% endif %}
+                    <span class="error-message" id="passwordError"></span>
+</div>
+<div class="form-options">
+<div class="remember-wrapper">
+<input id="remember" name="remember" type="checkbox"/>
+<label class="checkbox-label" for="remember">
+<span class="custom-checkbox"></span>
+                            مرا وارد نگه دار
+                        </label>
+</div>
+<a href="{% url "Account:forgot_password" %}" class="forgot-password">گذرواژه را فراموش کرده‌اید؟</a>
+</div>
+<button class="login-btn btn" type="submit">
+<span class="btn-text">ورود</span>
+<span class="btn-loader"></span>
+<span class="btn-glow"></span>
+</button>
+</form>
+<div class="divider">
+<span>یا</span>
+</div>
+<div class="social-login">
+<button class="social-btn google-btn" type="button">
+<span class="social-icon google-icon"></span>
+<span>ادامه با Google</span>
+</button>
+<button class="social-btn apple-btn" type="button">
+<span class="social-icon apple-icon"></span>
+<span>ادامه با Apple</span>
+</button>
+</div>
+<div class="signup-link">
+<p>تازه‌وارد هستید؟ <a href="{% url 'Account:sign_up' %}">ایجاد حساب کاربری</a></p>
+</div>
+<div class="success-message" id="successMessage">
+<div class="success-icon">✓</div>
+<h3>خوش آمدید!</h3>
+<p>هدایت به داشبورد شما ...</p>
+</div>
+</div>
+<div class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src="{% static 'JS/form_utils.js' %}"></script>
+<script src="{% static 'JS/sign_in_interactive.js' %}"></script>
+</body>
+</html>

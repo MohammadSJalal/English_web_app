@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa">
+{% load static %}
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>درس‌ها - برنامه یادگیری زبان انگلیسی</title>
+<meta content="کتاب های خود را مرور کنید و به یادگیری ادامه دهید." name="description"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/lesson.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body>
+<div class="dashboard-layout">
+<!-- Sidebar Navigation (same as Dashboard) -->
+<aside class="sidebar">
+<div class="brand-header">
+<div class="logo-icon">⚡</div>
+<span class="brand-title">LinguaNeon</span>
+</div>
+<nav class="sidebar-nav">
+<a href="{% url 'Dashboard:dashboard' %}" class="nav-item">
+<span class="nav-icon">📊</span>
+<span>داشبورد</span>
+</a>
+<a href="{% url 'Lesson:lesson' %}" class="nav-item active">
+<span class="nav-icon">📚</span>
+<span>درس‌ها</span>
+</a>
+<a href="{% url 'Translator:translator_page' %}" class="nav-item">
+<span class="nav-icon">🌐</span>
+<span>ترجمه</span>
+</a>
+<a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
+<span class="nav-icon">🔤</span>
+<span>واژگان</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🎧</span>
+<span>شنیداری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🗣️</span>
+<span>گفتاری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🏆</span>
+<span>جدول امتیازات</span>
+</a>
+</nav>
+<div class="sidebar-footer">
+<form method="POST" action="{% url 'Account:sign_out' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">
+<span class="nav-icon">🚪</span>
+<span>خروج</span>
+</button>
+</form>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="dashboard-main">
+<header class="top-bar">
+<div class="welcome-text">
+<h1>کتاب‌های شما 📚</h1>
+<p>جایی را انتخاب کنید که ترک کرده اید یا چیز جدیدی پیدا کنید.</p>
+</div>
+<a class="btn dash-btn explore-books-btn" href="#">
+<span class="btn-text">کاوش کتاب‌ها</span>
+<span class="btn-glow"></span>
+</a>
+</header>
+<!--
+                Expects a `books` context variable from the view, e.g.:
+                    context = {"books": Book.objects.all()}
+                Each book is assumed to have: .title, .level, .progress (0-100).
+                Adjust the field names below once your Book model is real.
+            -->
+<section class="books-grid">
+                {% for book in books %}
+                    <a class="dash-card book-card" href="#">
+<div class="card-header">
+<h3>{{ book.title }}</h3>
+<span class="neon-tag">{{ book.level }}</span>
+</div>
+<p class="book-progress-label">{{ book.progress }}٪ تکمیل‌شده</p>
+<div class="progress-bar-container">
+<div class="progress-bar"></div>
+</div>
+</a>
+                {% empty %}
+                    <p class="books-empty">هنوز کتابی وجود ندارد — به‌زودی دوباره سر بزنید.</p>
+                {% endfor %}
+            </section>
+</main>
+<!-- Glow Orbs in Background -->
+<div class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src = "{% static 'JS/lesson.js' %}"></script>
+</body>
+</html>

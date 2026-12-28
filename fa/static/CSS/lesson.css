@@ -1,0 +1,39 @@
+/* =========================================================
+   Lesson library page — extends dashboard.css
+   (.dash-card, .progress-bar, .neon-tag, .dash-btn, .top-bar
+   are all reused as-is from dashboard.css)
+   ========================================================= */
+
+.explore-books-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0;
+    text-decoration: none;
+}
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+/* .dash-card is normally a <div>; here it's an <a>, so reset link defaults */
+.book-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.book-progress-label {
+    color: #9ca3af;
+    font-size: 0.85rem;
+    margin: 0.75rem 0 0.4rem 0;
+}
+
+.books-empty {
+    grid-column: 1 / -1;
+    color: #9ca3af;
+    text-align: center;
+    padding: 3rem 1rem;
+}

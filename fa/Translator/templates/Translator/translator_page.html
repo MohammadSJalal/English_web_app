@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa">
+{% load static %}
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ترجمه - LinguaNeon</title>
+<meta content="ترجمه بین 12 تا از رایج ترین زبان های آموخته شده" name="description"/>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='48' fill='%236366f1'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'&gt;L&lt;/text&gt;&lt;/svg&gt;" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/translator.css' %}">
+<link data-fa-rtl="" href="{% static 'CSS/fa-rtl.css' %}" rel="stylesheet"/></head>
+<body>
+<div class="dashboard-layout">
+<!-- Sidebar Navigation (same as Dashboard / Lessons) -->
+<aside class="sidebar">
+<div class="brand-header">
+<div class="logo-icon">⚡</div>
+<span class="brand-title">LinguaNeon</span>
+</div>
+<nav class="sidebar-nav">
+<a href="{% url 'Dashboard:dashboard' %}" class="nav-item">
+<span class="nav-icon">📊</span>
+<span>داشبورد</span>
+</a>
+<a href="{% url 'Lesson:lesson' %}" class="nav-item">
+<span class="nav-icon">📚</span>
+<span>درس‌ها</span>
+</a>
+<a href="{% url 'Translator:translator_page' %}" class="nav-item active">
+<span class="nav-icon">🌐</span>
+<span>ترجمه</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🔤</span>
+<span>واژگان</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🎧</span>
+<span>شنیداری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🗣️</span>
+<span>گفتاری</span>
+</a>
+<a class="nav-item" href="#">
+<span class="nav-icon">🏆</span>
+<span>جدول امتیازات</span>
+</a>
+</nav>
+<div class="sidebar-footer">
+<form method="POST" action="{% url 'Account:sign_out' %}">
+                    {% csrf_token %}
+                    <button class="logout-btn" type="submit">
+<span class="nav-icon">🚪</span>
+<span>خروج</span>
+</button>
+</form>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="dashboard-main">
+<header class="top-bar">
+<div class="welcome-text">
+<h1>ترجمه 🌐</h1>
+<p>سوئیچ بین 12 تا از رایج ترین زبان های آموخته شده</p>
+</div>
+</header>
+<section class="dash-card translator-card">
+<form class="translator-form" id="translatorForm" method="POST">
+                    {% csrf_token %}
+
+                    {% if error %}
+                        <p class="error-message show" role="alert">{% if error == 'Could not sign you in. Please try again.' %}ورود انجام نشد. لطفاً دوباره تلاش کنید.{% elif error == 'Email already registered.' %}ایمیل قبلا ثبت شده است.{% elif error == 'Full name, email and password are required.' %}نام کامل، ایمیل و رمز عبور مورد نیاز است.{% elif error == 'Passwords do not match.' %}پسوردها مطابقت ندارند.{% elif error == 'Translation is temporarily unavailable. Please try again.' %}ترجمه به طور موقت در دسترس نیست لطفا دوباره امتحان کنید.{% else %}{{ error }}{% endif %}</p>
+                    {% endif %}
+
+                    <div class="language-row">
+<div class="lang-field">
+<label for="sourceLang">از</label>
+<select id="sourceLang" name="from">
+<option value="en" {% if from == "en" %}selected{% endif %}>انگلیسی</option>
+<option value="es" {% if from == "es" %}selected{% endif %}>اسپانیایی</option>
+<option value="fr" {% if from == "fr" %}selected{% endif %}>فرانسوی</option>
+<option value="de" {% if from == "de" %}selected{% endif %}>آلمانی</option>
+<option value="it" {% if from == "it" %}selected{% endif %}>ایتالیایی</option>
+<option value="pt" {% if from == "pt" %}selected{% endif %}>پرتغالی</option>
+<option value="ru" {% if from == "ru" %}selected{% endif %}>روسی</option>
+<option value="zh" {% if from == "zh" %}selected{% endif %}>چینی</option>
+<option value="ja" {% if from == "ja" %}selected{% endif %}>ژاپنی</option>
+<option value="ko" {% if from == "ko" %}selected{% endif %}>کره‌ای</option>
+<option value="ar" {% if from == "ar" %}selected{% endif %}>عربی</option>
+<option value="fa" {% if from == "fa" %}selected{% endif %}>فارسی</option>
+</select>
+</div>
+<button aria-label="جابه‌جایی زبان‌ها" class="swap-btn" id="swapLangBtn" title="جابه‌جایی زبان‌ها" type="button">
+<span class="swap-icon">⇄</span>
+</button>
+<div class="lang-field">
+<label for="targetLang">به</label>
+<select id="targetLang" name="to">
+<option value="en" {% if to == "en" %}selected{% endif %}>انگلیسی</option>
+<option value="es" {% if to == "es" %}selected{% endif %}>اسپانیایی</option>
+<option value="fr" {% if to == "fr" %}selected{% endif %}>فرانسوی</option>
+<option value="de" {% if to == "de" %}selected{% endif %}>آلمانی</option>
+<option value="it" {% if to == "it" %}selected{% endif %}>ایتالیایی</option>
+<option value="pt" {% if to == "pt" %}selected{% endif %}>پرتغالی</option>
+<option value="ru" {% if to == "ru" %}selected{% endif %}>روسی</option>
+<option value="zh" {% if to == "zh" %}selected{% endif %}>چینی</option>
+<option value="ja" {% if to == "ja" %}selected{% endif %}>ژاپنی</option>
+<option value="ko" {% if to == "ko" %}selected{% endif %}>کره‌ای</option>
+<option value="ar" {% if to == "ar" %}selected{% endif %}>عربی</option>
+<option value="fa" {% if to == "fa" %}selected{% endif %}>فارسی</option>
+</select>
+</div>
+</div>
+<!-- Star Button with Hidden Input -->
+<div class="star-btn-wrapper">
+<!-- HIDDEN INPUT - This sends the value to the server -->
+<input id="isFavorited" name="is_favorited" type="hidden" value="false"/>
+<button aria-label="ذخیره در علاقه‌مندی‌ها" class="star-btn" id="favoriteBtn" type="button">
+<span class="btn-glow-star"></span>
+<span class="star-icon">⭐</span>
+<span class="star-text">ذخیره</span>
+</button>
+</div>
+<div class="text-panels">
+<div class="text-panel">
+<textarea id="sourceText" name="text" placeholder="متنی را برای ترجمه تایپ یا جای‌گذاری کنید...">{{ text }}</textarea>
+<span class="char-count" id="sourceCharCount">0</span>
+</div>
+<div class="text-panel">
+<textarea id="targetText" name="translate" placeholder="ترجمه اینجا نمایش داده می‌شود" readonly="">{{ translate }}</textarea>
+</div>
+</div>
+<div class="action-row">
+<button class="btn dash-btn translate-btn" type="submit">
+<span class="btn-text">ترجمه</span>
+<span class="btn-glow"></span>
+</button>
+</div>
+</form>
+</section>
+</main>
+<!-- Glow Orbs in Background -->
+<div class="background-effects">
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+</div>
+</div>
+<script src="{% static 'JS/translator.js' %}"></script>
+<script>
+        // Star (Favorite) Button Toggle with Hidden Input
+        const favoriteBtn = document.getElementById('favoriteBtn');
+        const isFavoritedInput = document.getElementById('isFavorited');
+
+        // Check if it was previously favorited (from server)
+        // You can set this from Django context
+        {% if is_favorited %}
+            favoriteBtn.classList.add('favorited');
+            isFavoritedInput.value = 'true';
+            favoriteBtn.querySelector('.star-text').textContent = 'ذخیره شد';
+        {% endif %}
+
+        if (favoriteBtn && isFavoritedInput) {
+            favoriteBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                this.classList.toggle('favorited');
+
+                // Update hidden input value (server will receive this)
+                if (this.classList.contains('favorited')) {
+                    isFavoritedInput.value = 'true';
+                    this.querySelector('.star-text').textContent = 'ذخیره شد';
+                    // Celebration effect
+                    this.style.animation = 'none';
+                    setTimeout(() => {
+                        this.style.animation = 'starPulse 0.6s ease';
+                    }, 10);
+                } else {
+                    isFavoritedInput.value = 'false';
+                    this.querySelector('.star-text').textContent = 'ذخیره';
+                }
+
+                console.log('Favorite status:', isFavoritedInput.value);
+            });
+        }
+    </script>
+</body>
+</html>
