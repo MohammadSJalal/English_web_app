@@ -1,0 +1,23 @@
+.dashboard-main.sql-page { margin: 0; width: 100%; max-width: none; box-sizing: border-box; height: 100vh; height: 100dvh; padding: 1rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); grid-template-rows: minmax(0, 2fr) minmax(0, 8fr); grid-template-areas: "head head" "output editor"; position: relative; z-index: 1; }
+.sql-page .dash-card { margin: 0; padding: 1rem; min-height: 0; min-width: 0; box-sizing: border-box; }
+.sql-page .dash-card:hover { transform: none; }
+.sql-head { grid-area: head; overflow: auto; }
+.sql-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; color: #9ca3af; }
+.sql-title strong { color: #fff; font-size: 1.25rem; }
+.sql-title h1 { margin: 0; font-size: 1.25rem; color: #fff; }
+.sql-tables { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+.table-name { background: none; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: #9ca3af; padding: .25rem .6rem; cursor: pointer; }
+.table-name:hover, .table-name:focus-visible { color: #fff; background: rgba(99,102,241,.15); }
+.sql-editor { grid-area: editor; display: flex; flex-direction: column; }
+#sql { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; background: #0b0f19; color: #f3f4f6; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 1rem; font: 1rem/1.6 ui-monospace, Consolas, monospace; }
+#sql:focus { outline: 2px solid #6366f1; }
+.sql-actions { display: flex; align-items: center; gap: 1rem; margin-top: .75rem; color: #9ca3af; }
+.sql-output { grid-area: output; display: flex; flex-direction: column; }
+#status { margin: 0 0 .75rem; color: #9ca3af; overflow-wrap: anywhere; }
+#status.error { color: #f87171; }
+#result { flex: 1; min-height: 0; overflow: auto; }
+#result table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+#result th, #result td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+#result th { position: sticky; top: 0; background: #111827; color: #c7d2fe; }
+#result .null { color: #6b7280; font-style: italic; }
+@media (max-width: 800px) { .dashboard-main.sql-page { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "editor" "output"; } #sql { min-height: 260px; } .sql-output { max-height: 60vh; } }

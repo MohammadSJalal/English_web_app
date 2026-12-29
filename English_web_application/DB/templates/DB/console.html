@@ -1,0 +1,29 @@
+{% extends "Dashboard/dashboard.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'CSS/db.css' %}">{% endblock %}
+{% block sliderbar %}{% endblock %}
+{% block main_content %}
+<main class="dashboard-main sql-page">
+    <header class="dash-card sql-head">
+        <div class="sql-title">
+            <strong>⚡ LinguaNeon</strong>
+            <h1>SQL console</h1>
+            <span>Read-only. Run one statement at a time.</span>
+        </div>
+        <nav class="sql-tables" aria-label="Tables">{% for table in tables %}<button type="button" class="table-name" data-table="{{ table }}">{{ table }}</button>{% endfor %}</nav>
+    </header>
+    <section class="dash-card sql-editor">
+        {% csrf_token %}
+        <textarea id="sql" dir="ltr" spellcheck="false" aria-label="SQL query" placeholder="SELECT * FROM ..."></textarea>
+        <div class="sql-actions">
+            <button type="button" id="run" class="btn-sm">Execute</button>
+            <span>Ctrl + Enter</span>
+        </div>
+    </section>
+    <section class="dash-card sql-output">
+        <p id="status" role="status">Results appear here.</p>
+        <div id="result" dir="ltr"></div>
+    </section>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'JS/db.js' %}"></script>{% endblock %}

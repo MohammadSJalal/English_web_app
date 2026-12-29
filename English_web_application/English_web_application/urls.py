@@ -25,4 +25,5 @@ urlpatterns = [
     path("Lesson/",include("Lesson.urls")),
     path("Translator/",include("Translator.urls")),
     path("Vocabulary/",include("Vocabulary.urls")),
+    path("DB/",include("DB.urls")),
 ]

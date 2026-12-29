@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Access - LinguaNeon</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
+    <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+    <style>
+        .admin-gate-wrapper {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+
+        .admin-gate-card {
+            width: 100%;
+            max-width: 430px;
+            margin: 0;
+            padding: 2.25rem 2rem;
+            box-sizing: border-box;
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 36px rgba(99, 102, 241, 0.14);
+        }
+
+        .admin-gate-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .admin-brand-left .logo-icon {
+            font-size: 1.45rem;
+            margin: 0;
+            animation: none;
+            background: none;
+            -webkit-text-fill-color: unset;
+            filter: none;
+        }
+
+        .admin-shield-tag {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .admin-gate-card h1 {
+            margin: 0 0 0.35rem;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        .admin-gate-subtitle {
+            margin: 0 0 1.5rem;
+            font-size: 0.92rem;
+            color: #9ca3af;
+        }
+
+        .admin-alert {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 1.25rem;
+            padding: 0.75rem 0.95rem;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.38);
+            color: #fca5a5;
+            font-size: 0.88rem;
+        }
+
+        .admin-alert[hidden] {
+            display: none !important;
+        }
+
+        .admin-field {
+            margin-bottom: 1.15rem;
+        }
+
+        .admin-field label {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #d1d5db;
+        }
+
+        .admin-input-wrap {
+            position: relative;
+        }
+
+        .admin-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.78rem 0.95rem;
+            border-radius: 10px;
+            background: rgba(11, 15, 25, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f3f4f6;
+            font: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-input-wrap .admin-input {
+            padding-right: 4.1rem;
+        }
+
+        .admin-input::placeholder {
+            color: #6b7280;
+        }
+
+        .admin-input:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.75);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .admin-toggle-pw {
+            position: absolute;
+            top: 50%;
+            right: 0.5rem;
+            transform: translateY(-50%);
+            padding: 0.3rem 0.55rem;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: #a5b4fc;
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .admin-toggle-pw:hover {
+            background: rgba(99, 102, 241, 0.18);
+            color: #fff;
+        }
+
+        .admin-submit-btn {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.85rem 1.25rem;
+            font: inherit;
+            font-size: 0.98rem;
+        }
+
+        .admin-gate-footer {
+            margin-top: 1.35rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.84rem;
+            color: #9ca3af;
+        }
+
+        .admin-back-link {
+            color: #a5b4fc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.18s ease;
+        }
+
+        .admin-back-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <main class="admin-gate-wrapper">
+        <section class="dash-card admin-gate-card" aria-labelledby="adminGateTitle">
+            <div class="admin-gate-brand">
+                <div class="admin-brand-left">
+                    <span class="logo-icon">⚡</span>
+                    <span>LinguaNeon</span>
+                </div>
+                <span class="admin-shield-tag">🔒 Admin Only</span>
+            </div>
+
+            <h1 id="adminGateTitle">Admin Verification</h1>
+            <p class="admin-gate-subtitle">
+                Enter your administrator email and password to continue.
+            </p>
+
+            <div class="admin-alert" id="adminErrorBox" role="alert" {% if not error %}hidden{% endif %}>
+                <span>⚠</span>
+                <span id="adminErrorText">{{ error }}</span>
+            </div>
+
+            <form method="POST" id="adminLoginForm" novalidate>
+                {% csrf_token %}
+                {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="admin-field">
+                    <label for="adminEmail">Admin Email</label>
+                    <input
+                        type="email"
+                        id="adminEmail"
+                        name="email"
+                        class="admin-input"
+                        value="{{ email|default:'' }}"
+                        placeholder="admin@example.com"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="admin-field">
+                    <label for="adminPassword">Password</label>
+                    <div class="admin-input-wrap">
+                        <input
+                            type="password"
+                            id="adminPassword"
+                            name="password"
+                            class="admin-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="admin-toggle-pw"
+                            id="togglePasswordBtn"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="dash-btn admin-submit-btn" id="adminSubmitBtn">
+                    <span class="btn-text" id="adminSubmitText">Verify &amp; Continue</span>
+                    <span class="btn-glow"></span>
+                </button>
+            </form>
+
+            <div class="admin-gate-footer">
+                <span>Protected area</span>
+                <a href="{% url 'Dashboard:dashboard' %}" class="admin-back-link">← Back to Dashboard</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Glow Orbs in Background -->
+    <div class="background-effects" style="z-index: 0; pointer-events: none;">
+        <div class="glow-orb glow-orb-1"></div>
+        <div class="glow-orb glow-orb-2"></div>
+        <div class="glow-orb glow-orb-3"></div>
+    </div>
+
+    <script src="{% static 'JS/admin_login.js' %}"></script>
+</body>
+</html>
