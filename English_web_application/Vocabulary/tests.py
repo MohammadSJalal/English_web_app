@@ -30,9 +30,9 @@ class LeitnerViewTests(TestCase):
         # Vocabulary items (word is the primary key)
         self.v_today = Vocabulary.objects.create(word="persevere", meaning="keep going")
         self.v_overdue = Vocabulary.objects.create(word="mitigate", meaning="make less severe")
+        self.v_older = Vocabulary.objects.create(word="candid", meaning="truthful")
         self.v_future = Vocabulary.objects.create(word="eloquent", meaning="persuasive")
         self.v_learned = Vocabulary.objects.create(word="resilient", meaning="recovers quickly")
-        self.v_zero = Vocabulary.objects.create(word="candid", meaning="truthful")
         self.v_almost_learned = Vocabulary.objects.create(word="lucid", meaning="clear")
         self.v_other = Vocabulary.objects.create(word="ubiquitous", meaning="everywhere")
 
@@ -42,6 +42,22 @@ class LeitnerViewTests(TestCase):
             data=json.dumps(payload),
             content_type="application/json",
         )
+
+    def _create_cards(self, count, *, day_offset=0, prefix="word"):
+        created = []
+        for i in range(count):
+            vocab = Vocabulary.objects.create(
+                word=f"{prefix}_{i:02d}",
+                meaning=f"meaning_{i:02d}",
+            )
+            uv = UserVoc.objects.create(
+                user_id=self.user,
+                word_id=vocab,
+                date=self.today + timedelta(days=day_offset),
+                count=0,
+            )
+            created.append(uv)
+        return created
 
     # ------------------------------------------------------------------
     # Authentication
@@ -55,22 +71,23 @@ class LeitnerViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
     # ------------------------------------------------------------------
-    # GET tests
+    # GET: Today vs Snoozed separation
     # ------------------------------------------------------------------
-    def test_get_returns_only_due_unlearned_cards_for_user(self):
-        due_overdue = UserVoc.objects.create(
-            user_id=self.user,
-            word_id=self.v_overdue,
-            date=self.today - timedelta(days=2),
-            count=2,
-        )
+    def test_get_today_mode_returns_only_exact_today_cards(self):
         due_today = UserVoc.objects.create(
             user_id=self.user,
             word_id=self.v_today,
             date=self.today,
             count=0,
         )
-        # Should be excluded:
+        # Snoozed (should NOT appear in today's flashcards, only in snoozed_count)
+        UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_overdue,
+            date=self.today - timedelta(days=2),
+            count=2,
+        )
+        # Excluded from both queues:
         UserVoc.objects.create(
             user_id=self.user,
             word_id=self.v_future,
@@ -95,24 +112,152 @@ class LeitnerViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "Vocabulary/flashcard.html")
+        self.assertEqual(response.context["mode"], "today")
+        self.assertEqual(response.context["today_count"], 1)
+        self.assertEqual(response.context["snoozed_count"], 1)
+        self.assertEqual(response.context["total_in_mode"], 1)
+        self.assertEqual(response.context["remaining_after_batch"], 0)
+        self.assertEqual(response.context["max_review_cards"], 20)
         self.assertEqual(response.context["submit_url"], self.url)
 
         expected = [
             {
-                "id": due_overdue.id,
-                "word": "mitigate",
-                "meaning": "make less severe",
-            },
-            {
                 "id": due_today.id,
                 "word": "persevere",
                 "meaning": "keep going",
+                "is_snoozed": False,
+                "due_date": self.today,
+            }
+        ]
+        self.assertEqual(response.context["flashcards"], expected)
+
+    def test_get_snoozed_mode_returns_only_older_cards_oldest_first(self):
+        UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_today,
+            date=self.today,
+            count=0,
+        )
+        newer_snoozed = UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_overdue,
+            date=self.today - timedelta(days=1),
+            count=1,
+        )
+        older_snoozed = UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_older,
+            date=self.today - timedelta(days=5),
+            count=0,
+        )
+        # Learned snoozed card should be excluded
+        UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_learned,
+            date=self.today - timedelta(days=3),
+            count=8,
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(f"{self.url}?mode=snoozed")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["mode"], "snoozed")
+        self.assertEqual(response.context["today_count"], 1)
+        self.assertEqual(response.context["snoozed_count"], 2)
+        self.assertEqual(response.context["total_in_mode"], 2)
+        self.assertEqual(response.context["remaining_after_batch"], 0)
+
+        expected = [
+            {
+                "id": older_snoozed.id,
+                "word": "candid",
+                "meaning": "truthful",
+                "is_snoozed": True,
+                "due_date": self.today - timedelta(days=5),
+            },
+            {
+                "id": newer_snoozed.id,
+                "word": "mitigate",
+                "meaning": "make less severe",
+                "is_snoozed": True,
+                "due_date": self.today - timedelta(days=1),
             },
         ]
         self.assertEqual(response.context["flashcards"], expected)
 
+    def test_get_invalid_mode_falls_back_to_today(self):
+        self.client.force_login(self.user)
+        response = self.client.get(f"{self.url}?mode=random_value")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["mode"], "today")
+
+    def test_empty_today_with_snoozed_shows_review_snoozed_prompt(self):
+        UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_overdue,
+            date=self.today - timedelta(days=1),
+            count=0,
+        )
+        UserVoc.objects.create(
+            user_id=self.user,
+            word_id=self.v_older,
+            date=self.today - timedelta(days=3),
+            count=0,
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["flashcards"], [])
+        self.assertEqual(response.context["today_count"], 0)
+        self.assertEqual(response.context["snoozed_count"], 2)
+        self.assertContains(response, "Today's cards are done!")
+        self.assertContains(response, "Review Snoozed (2)")
+
     # ------------------------------------------------------------------
-    # POST Leitner scheduling math
+    # GET: 20-card batch limit
+    # ------------------------------------------------------------------
+    def test_get_today_mode_caps_batch_at_20_and_reports_remaining(self):
+        self._create_cards(25, day_offset=0, prefix="today")
+
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["flashcards"]), 20)
+        self.assertEqual(response.context["today_count"], 25)
+        self.assertEqual(response.context["total_in_mode"], 25)
+        self.assertEqual(response.context["remaining_after_batch"], 5)
+        self.assertContains(response, "5 more waiting after this batch.")
+
+    def test_get_snoozed_mode_caps_batch_at_20_and_keeps_oldest_first(self):
+        for days_ago in range(1, 24):  # 23 overdue cards (1..23 days ago)
+            vocab = Vocabulary.objects.create(
+                word=f"old_{days_ago:02d}",
+                meaning=f"meaning_{days_ago:02d}",
+            )
+            UserVoc.objects.create(
+                user_id=self.user,
+                word_id=vocab,
+                date=self.today - timedelta(days=days_ago),
+                count=0,
+            )
+
+        self.client.force_login(self.user)
+        response = self.client.get(f"{self.url}?mode=snoozed")
+
+        cards = response.context["flashcards"]
+        self.assertEqual(len(cards), 20)
+        self.assertEqual(response.context["snoozed_count"], 23)
+        self.assertEqual(response.context["remaining_after_batch"], 3)
+        # Oldest card first (23 days ago), newest in batch is 4 days ago
+        self.assertEqual(cards[0]["due_date"], self.today - timedelta(days=23))
+        self.assertEqual(cards[-1]["due_date"], self.today - timedelta(days=4))
+
+    # ------------------------------------------------------------------
+    # POST: Leitner scheduling math
     # ------------------------------------------------------------------
     def test_post_known_increments_count_and_schedules_power_of_two(self):
         uv_from_0 = UserVoc.objects.create(
@@ -124,12 +269,11 @@ class LeitnerViewTests(TestCase):
         uv_from_2 = UserVoc.objects.create(
             user_id=self.user,
             word_id=self.v_overdue,
-            date=self.today - timedelta(days=3),
+            date=self.today - timedelta(days=3),  # snoozed card can also be submitted
             count=2,
         )
 
         self.client.force_login(self.user)
-        # card_id passed as string to match flashcard.js data-card-id
         response = self._post_json({
             "results": [
                 {"card_id": str(uv_from_0.id), "known": True, "status": "known"},
@@ -157,7 +301,7 @@ class LeitnerViewTests(TestCase):
         )
         uv_from_0 = UserVoc.objects.create(
             user_id=self.user,
-            word_id=self.v_zero,
+            word_id=self.v_older,
             date=self.today,
             count=0,
         )
@@ -201,13 +345,42 @@ class LeitnerViewTests(TestCase):
         self.assertEqual(uv.count, 8)
         self.assertEqual(uv.date, self.today + timedelta(days=256))  # 2**8
 
-        # Should no longer appear in GET
-        get_response = self.client.get(self.url)
-        self.assertEqual(get_response.context["flashcards"], [])
+        # Should no longer appear in either queue
+        today_resp = self.client.get(self.url)
+        snoozed_resp = self.client.get(f"{self.url}?mode=snoozed")
+        self.assertEqual(today_resp.context["flashcards"], [])
+        self.assertEqual(snoozed_resp.context["flashcards"], [])
 
     # ------------------------------------------------------------------
-    # POST security, duplicate submit, and validation edge cases
+    # POST: Batch cap, security, duplicate submit, and validation
     # ------------------------------------------------------------------
+    def test_post_rejects_more_than_max_review_cards(self):
+        cards = self._create_cards(21, day_offset=0, prefix="over")
+
+        self.client.force_login(self.user)
+        response = self._post_json({
+            "results": [{"card_id": str(c.id), "known": True} for c in cards]
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["ok"])
+        # Confirm nothing was updated
+        self.assertEqual(
+            UserVoc.objects.filter(user_id=self.user, count__gt=0).count(),
+            0,
+        )
+
+    def test_post_accepts_exactly_max_review_cards(self):
+        cards = self._create_cards(20, day_offset=0, prefix="exact")
+
+        self.client.force_login(self.user)
+        response = self._post_json({
+            "results": [{"card_id": str(c.id), "known": True} for c in cards]
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "updated": 20, "learned_now": 0})
+
     def test_post_prevents_updating_other_users_future_or_learned_cards(self):
         other_uv = UserVoc.objects.create(
             user_id=self.other_user,
@@ -243,7 +416,6 @@ class LeitnerViewTests(TestCase):
         other_uv.refresh_from_db()
         future_uv.refresh_from_db()
         learned_uv.refresh_from_db()
-
         self.assertEqual(other_uv.count, 1)
         self.assertEqual(future_uv.count, 1)
         self.assertEqual(learned_uv.count, 8)
@@ -313,8 +485,4 @@ class LeitnerViewTests(TestCase):
         self.client.force_login(self.user)
         response = self._post_json({"results": []})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"ok": True, "updated": 0})
-
-
-
-
+        self.assertEqual(response.json(), {"ok": True, "updated": 0, "learned_now": 0})

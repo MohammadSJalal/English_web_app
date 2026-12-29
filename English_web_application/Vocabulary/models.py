@@ -13,5 +13,9 @@ class UserVoc(models.Model):
     word_id = models.ForeignKey(Vocabulary,on_delete=models.CASCADE)
     date = models.DateField()
     count = models.IntegerField()
+
+    class Meta:
+        indexes = [models.Index(fields=["user_id", "date"])]
+    
     def __str__(self):
         return str(self.word_id) +" : "+str(self.user_id)

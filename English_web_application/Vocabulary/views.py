@@ -19,31 +19,50 @@ class LeitnerView(LoginRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         today = timezone.localdate()
+        mode = "snoozed" if request.GET.get("mode") == "snoozed" else "today"
 
-        # Fetch due cards that are not yet learned (count < 8).
-        # Note: your FK fields are named `user_id` and `word_id`.
-        due_vocabs = (
-            UserVoc.objects.select_related("word_id")
-            .filter(
-                user_id=request.user,
-                date__lte=today,
-                count__lt=self.LEARNED_COUNT,
-            )
-            .order_by("-date", "-id")
+        base_qs = UserVoc.objects.select_related("word_id").filter(
+            user_id=request.user,
+            count__lt=self.LEARNED_COUNT,
         )
+
+        # Separate exact-today cards from older forgotten ("snoozed") cards
+        today_qs = base_qs.filter(date=today)
+        snoozed_qs = base_qs.filter(date__lt=today)
+
+        today_count = today_qs.count()
+        snoozed_count = snoozed_qs.count()
+
+        if mode == "snoozed":
+            # Oldest forgotten first so old cards don't starve
+            active_qs = snoozed_qs.order_by("date", "id")
+            total_in_mode = snoozed_count
+        else:
+            active_qs = today_qs.order_by("id")
+            total_in_mode = today_count
+
+        # Enforce the batch limit on the backend
+        due_vocabs = list(active_qs[: self.MAX_REVIEW_CARDS])
 
         flashcards = [
             {
                 "id": uv.id,
                 "word": uv.word_id.word,
                 "meaning": uv.word_id.meaning,
+                "is_snoozed": uv.date < today,
+                "due_date": uv.date,
             }
             for uv in due_vocabs
         ]
 
         context = {
             "flashcards": flashcards,
-            "max_review_cards": self.MAX_REVIEW_CARDS,   # frontend uses this
+            "mode": mode,
+            "today_count": today_count,
+            "snoozed_count": snoozed_count,
+            "total_in_mode": total_in_mode,
+            "remaining_after_batch": max(0, total_in_mode - len(flashcards)),
+            "max_review_cards": self.MAX_REVIEW_CARDS,
             "submit_url": reverse("Vocabulary:leitner"),
         }
         return render(request, self.template_name, context)
@@ -72,7 +91,14 @@ class LeitnerView(LoginRequiredMixin, View):
             decisions[uv_id] = known
 
         if not decisions:
-            return JsonResponse({"ok": True, "updated": 0})
+            return JsonResponse({"ok": True, "updated": 0, "learned_now": 0})
+
+        # Defense in depth: reject oversized payloads
+        if len(decisions) > self.MAX_REVIEW_CARDS:
+            return JsonResponse(
+                {"ok": False, "error": f"Maximum {self.MAX_REVIEW_CARDS} cards per batch."},
+                status=400,
+            )
 
         today = timezone.localdate()
         learned_now = 0
@@ -98,8 +124,8 @@ class LeitnerView(LoginRequiredMixin, View):
                     # Keep count >= 0
                     new_count = max(0, uv.count - 1)
 
-                # For known=True  -> 2**(count + 1)
-                # For known=False -> 2**(count - 1) when count >= 1, or 2**0 (1 day) when count == 0
+                # known=True  -> 2**(count + 1)
+                # known=False -> 2**(count - 1) when count >= 1, or 2**0 (1 day) when count == 0
                 days_to_add = 2 ** new_count
 
                 uv.count = new_count

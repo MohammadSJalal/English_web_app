@@ -13,7 +13,7 @@
     </div>
 
     <nav class="sidebar-nav">
-        <a href="#" class="nav-item">
+        <a href="{% url 'Dashboard:dashboard' %}" class="nav-item">
             <span class="nav-icon">📊</span>
             <span>Dashboard</span>
         </a>
@@ -61,7 +61,13 @@
     <header class="top-bar">
         <div class="welcome-text">
             <h1>Vocabulary Flashcards 🔤</h1>
-            <p>Click the card to reveal the meaning, then mark whether you knew it.</p>
+            <p>
+                {% if mode == "snoozed" %}
+                    Reviewing snoozed words from previous days (up to {{ max_review_cards }} per session).
+                {% else %}
+                    Today's scheduled words (up to {{ max_review_cards }} per session).
+                {% endif %}
+            </p>
         </div>
         <div class="user-profile">
             <div class="fc-score-pill fc-score-know" title="Words you know">
@@ -75,17 +81,50 @@
         </div>
     </header>
 
-    {% if flashcards %}
     <section
         class="fc-shell"
+        {% if flashcards %}
         id="fc-app"
         data-total="{{ flashcards|length }}"
         data-submit-url="{{ submit_url|default:request.path }}"
+        {% endif %}
     >
+        <!-- Today / Snoozed Switcher -->
+        <div class="fc-mode-tabs" role="tablist" aria-label="Flashcard queues">
+            <a
+                href="{% url 'Vocabulary:leitner' %}"
+                class="fc-mode-tab{% if mode == 'today' %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if mode == 'today' %}true{% else %}false{% endif %}"
+            >
+                <span>Today</span>
+                <span class="fc-tab-badge">{{ today_count }}</span>
+            </a>
+
+            <a
+                href="{% url 'Vocabulary:leitner' %}?mode=snoozed"
+                class="fc-mode-tab fc-mode-snoozed{% if mode == 'snoozed' %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if mode == 'snoozed' %}true{% else %}false{% endif %}"
+            >
+                <span>Snoozed</span>
+                <span class="fc-tab-badge">{{ snoozed_count }}</span>
+            </a>
+        </div>
+
+        {% if flashcards %}
         <!-- CSRF token holder for JS POST request -->
         <form id="fc-csrf-form" class="fc-hidden" method="POST">
             {% csrf_token %}
         </form>
+
+        {% if remaining_after_batch > 0 %}
+        <div class="fc-batch-note">
+            Showing <strong>{{ flashcards|length }}</strong> of <strong>{{ total_in_mode }}</strong>
+            {% if mode == "snoozed" %}snoozed{% else %}today{% endif %} words.
+            {{ remaining_after_batch }} more waiting after this batch.
+        </div>
+        {% endif %}
 
         <!-- Session Progress Card -->
         <div class="dash-card fc-progress-card">
@@ -98,7 +137,7 @@
             </div>
         </div>
 
-        <!-- Flashcard Deck (rendered by Django loop) -->
+        <!-- Flashcard Deck -->
         <div class="fc-stage" id="fc-stage">
             {% for card in flashcards %}
             <article
@@ -116,7 +155,13 @@
                         <!-- Front Face -->
                         <div class="flashcard-face flashcard-front">
                             <div class="fc-face-header">
-                                <span class="tag neon-tag">{{ card.level|default:"Vocabulary" }}</span>
+                                {% if card.is_snoozed %}
+                                <span class="tag neon-tag fc-snoozed-tag">
+                                    Snoozed · {{ card.due_date|date:"M j" }}
+                                </span>
+                                {% else %}
+                                <span class="tag neon-tag">Today</span>
+                                {% endif %}
                                 <span class="fc-card-num">{{ forloop.counter }} / {{ flashcards|length }}</span>
                             </div>
 
@@ -184,7 +229,7 @@
             </button>
         </div>
 
-        <!-- Completion Summary Card (shown after last card) -->
+        <!-- Completion Summary Card -->
         <div class="dash-card fc-summary fc-hidden" id="fc-summary">
             <div class="fc-summary-icon">🎉</div>
             <h2>Session Complete!</h2>
@@ -209,31 +254,65 @@
                 <button type="button" class="fc-secondary-btn fc-hidden" id="fc-btn-retry-save">
                     Retry Save
                 </button>
-                <a href="{{ request.path }}" class="btn dash-btn fc-link-btn">
-                    <span class="btn-text">Practice Again</span>
+
+                {% if remaining_after_batch > 0 %}
+                <a href="{{ request.get_full_path }}" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Review Next Batch ({{ remaining_after_batch }} left)</span>
                     <span class="btn-glow"></span>
                 </a>
-                <a href="{% url 'Vocabulary:leitner' %}" class="fc-secondary-btn">
-                    Back to Vocabulary
+                {% elif mode == "today" and snoozed_count > 0 %}
+                <a href="{% url 'Vocabulary:leitner' %}?mode=snoozed" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Review Snoozed ({{ snoozed_count }})</span>
+                    <span class="btn-glow"></span>
                 </a>
+                {% else %}
+                <a href="{% url 'Vocabulary:leitner' %}" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Back to Vocabulary</span>
+                    <span class="btn-glow"></span>
+                </a>
+                {% endif %}
+
+                {% if mode == "snoozed" and today_count > 0 %}
+                <a href="{% url 'Vocabulary:leitner' %}" class="fc-secondary-btn">
+                    Go to Today ({{ today_count }})
+                </a>
+                {% elif mode == "today" and snoozed_count > 0 and remaining_after_batch > 0 %}
+                <a href="{% url 'Vocabulary:leitner' %}?mode=snoozed" class="fc-secondary-btn">
+                    Snoozed ({{ snoozed_count }})
+                </a>
+                {% endif %}
             </div>
         </div>
-    </section>
 
-    {% else %}
-    <!-- Empty State -->
-    <section class="fc-shell">
+        {% else %}
+        <!-- Empty State -->
         <div class="dash-card fc-empty">
             <div class="fc-summary-icon">✨</div>
-            <h2>All caught up!</h2>
-            <p>There are no flashcards due for review right now. Check back later or add new words.</p>
-            <a href="{% url 'Lesson:lesson' %}" class="btn dash-btn fc-link-btn">
-                <span class="btn-text">Explore Lessons</span>
-                <span class="btn-glow"></span>
-            </a>
+            {% if mode == "today" and snoozed_count > 0 %}
+                <h2>Today's cards are done!</h2>
+                <p>You still have <strong>{{ snoozed_count }}</strong> snoozed word{{ snoozed_count|pluralize }} from earlier days waiting whenever you're ready.</p>
+                <a href="{% url 'Vocabulary:leitner' %}?mode=snoozed" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Review Snoozed ({{ snoozed_count }})</span>
+                    <span class="btn-glow"></span>
+                </a>
+            {% elif mode == "snoozed" and today_count > 0 %}
+                <h2>No snoozed words!</h2>
+                <p>You're all caught up on past days. You have <strong>{{ today_count }}</strong> word{{ today_count|pluralize }} scheduled for today.</p>
+                <a href="{% url 'Vocabulary:leitner' %}" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Review Today ({{ today_count }})</span>
+                    <span class="btn-glow"></span>
+                </a>
+            {% else %}
+                <h2>All caught up!</h2>
+                <p>There are no flashcards due for review right now. Translate and save new words to keep building your deck.</p>
+                <a href="{% url 'Translator:translator_page' %}" class="btn dash-btn fc-link-btn">
+                    <span class="btn-text">Open Translator</span>
+                    <span class="btn-glow"></span>
+                </a>
+            {% endif %}
         </div>
+        {% endif %}
     </section>
-    {% endif %}
 
     <!-- Toast Notification -->
     <div class="dash-toast" id="fc-toast" role="status" aria-live="polite"></div>

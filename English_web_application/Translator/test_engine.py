@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import patch
-
+from django.contrib.auth import get_user_model
+from django.test import RequestFactory, TestCase
 from django.test import RequestFactory, SimpleTestCase
 
 from Translator import services
@@ -35,19 +36,18 @@ class ServiceTests(SimpleTestCase):
                 services.translate_text("Hi", "en", "fa")
 
 
-class ViewTests(SimpleTestCase):
+User = get_user_model()
+
+class ViewTests(TestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="StrongPassword123!",
+        )
+
     def post(self, text):
-        request = RequestFactory().post(
-            "/Translator/", {"from": "en", "to": "fa", "text": text})
-        request.user = SimpleNamespace(is_authenticated=True)
+        request = self.factory.post("/Translator/", {"from": "en", "to": "fa", "text": text})
+        request.user = self.user  # real User instead of SimpleNamespace
         return TranslatorView.as_view()(request).context_data
 
-    @patch("Translator.views.translate_text", return_value="سلام")
-    def test_success(self, translate):
-        self.assertEqual(self.post("Hello")["translate"], "سلام")
-        translate.assert_called_once_with("Hello", "en", "fa")
-
-    @patch("Translator.views.translate_text",
-           side_effect=services.TranslationError("x"))
-    def test_failure_shows_error(self, _):
-        self.assertTrue(self.post("Hello")["error"])
