@@ -4,379 +4,219 @@
     const form = document.getElementById("translatorForm");
     if (!form) return;
 
-    const sourceLang = document.getElementById("sourceLang");
-    const targetLang = document.getElementById("targetLang");
-    const swapBtn = document.getElementById("swapLangBtn");
-    const sourceText = document.getElementById("sourceText");
-    const targetText = document.getElementById("targetText");
-    const sourceCharCount = document.getElementById("sourceCharCount");
-    const sourceLangBadge = document.getElementById("sourceLangBadge");
-    const targetLangBadge = document.getElementById("targetLangBadge");
-    const clearSourceBtn = document.getElementById("clearSourceBtn");
-    const copyTargetBtn = document.getElementById("copyTargetBtn");
-    const favoriteBtn = document.getElementById("favoriteBtn");
-    const isFavoritedInput = document.getElementById("isFavorited");
-    const syncStatusPill = document.getElementById("syncStatusPill");
-    const syncStatusText = document.getElementById("syncStatusText");
-    const pendingQueueText = document.getElementById("pendingQueueText");
-    const translateStateText = document.getElementById("translateStateText");
-    const toastEl = document.getElementById("trToast");
+    const $ = (id) => document.getElementById(id);
+    const sourceLang = $("sourceLang"), targetLang = $("targetLang");
+    const sourceText = $("sourceText"), targetText = $("targetText");
+    const favoriteBtn = $("favoriteBtn"), stateText = $("translateStateText");
+    const { liveUrl, saveUrl } = form.dataset;
+    const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
 
-    const csrfInput = form.querySelector("input[name='csrfmiddlewaretoken']");
-    const csrfToken = csrfInput ? csrfInput.value : "";
+    const TRANSLATE_INTERVAL = 450;
+    const SAVE_INTERVAL = 900;
+    const RETRY_DELAY = 5000;
+    const MAX_WORD = 50;
 
-    // Optional JSON endpoints configured on <form>
-    const syncUrl = (form.dataset.syncUrl || "").trim();
-    const liveUrl = (form.dataset.liveUrl || "").trim();
+    const cache = new Map();    // request key -> server answer
+    const known = new Map();    // word -> saved state the server has
+    const pending = new Map();  // word -> saved state still to send
+    let sending = new Map();    // batch currently in flight
+    let shownKey = "";          // input that produced the visible output
+    let translating = false;
+    let toastTimer;
 
-    const SAVE_DEBOUNCE_MS = 650;
-    const TRANSLATE_DEBOUNCE_MS = 450;
+    // First call runs at once; later calls run at most once per interval.
+    function throttle(task, interval) {
+        let last = -Infinity, timer = null;
+        return () => {
+            if (timer !== null) return;
+            timer = setTimeout(() => {
+                timer = null;
+                last = Date.now();
+                task();
+            }, Math.max(0, last + interval - Date.now()));
+        };
+    }
 
-    let toastTimer = null;
-    let saveTimer = null;
-    let liveTimer = null;
-    let activeTranslateController = null;
-    let lastTranslatedKey = "";
+    const requestTranslation = throttle(translate, TRANSLATE_INTERVAL);
+    const requestSave = throttle(() => flushSaves(), SAVE_INTERVAL);
 
-    // Coalescing Map: wordKey -> { word, meaning, from, to, is_favorited }
-    const pendingSaves = new Map();
-    // Remember last known server state so Save -> Unsave sends 0 requests
-    const serverFavoriteState = new Map();
-    // Client-side translation cache: "from:to:text" -> translation
-    const translationCache = new Map();
+    async function post(url, body, keepalive = false) {
+        const response = await fetch(url, {
+            method: "POST",
+            keepalive,
+            headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+            body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Request failed");
+        return data;
+    }
 
-    const langNames = { en: "English", fa: "Persian" };
+    const inputKey = () => JSON.stringify([sourceLang.value, targetLang.value, sourceText.value]);
+
+    function showError(message) {
+        $("trErrorText").textContent = message;
+        $("trError").style.display = message ? "" : "none";
+    }
 
     function showToast(message) {
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.classList.add("show");
+        const toast = $("trToast");
+        toast.textContent = message;
+        toast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    function setStatus(label, mode = "ready") {
-        if (!syncStatusPill || !syncStatusText) return;
-        syncStatusText.textContent = label;
-        syncStatusPill.classList.remove("is-pending", "is-error");
-        if (mode === "pending") syncStatusPill.classList.add("is-pending");
-        if (mode === "error") syncStatusPill.classList.add("is-error");
+    // The English side of the visible pair, or "" if it is out of date.
+    function currentWord() {
+        if (shownKey !== inputKey()) return "";
+        const english = sourceLang.value === "en" ? sourceText.value : targetText.value;
+        return english.trim().toLowerCase();
     }
 
-    function updateQueueLabel() {
-        if (!pendingQueueText) return;
-        const count = pendingSaves.size;
-        pendingQueueText.textContent = count > 0 ? `${count} pending sync` : "";
+    function isSaved(word) {
+        for (const map of [pending, sending, known]) {
+            if (map.has(word)) return map.get(word);
+        }
+        return false;
     }
 
-    function updateDirection(selectEl, textareaEl, badgeEl) {
-        const lang = selectEl.value === "fa" ? "fa" : "en";
-        textareaEl.setAttribute("lang", lang);
-        textareaEl.setAttribute("dir", lang === "fa" ? "rtl" : "ltr");
-        if (badgeEl) badgeEl.textContent = langNames[lang];
-    }
-
-    function updateCharCount() {
-        if (!sourceCharCount) return;
-        sourceCharCount.textContent = String(sourceText.value.length);
-    }
-
-    function getCurrentPair() {
-        return {
-            word: sourceText.value.trim(),
-            meaning: targetText.value.trim(),
-            from: sourceLang.value,
-            to: targetLang.value,
-        };
-    }
-
-    function makeWordKey(pair) {
-        return `${pair.from}:${pair.to}:${pair.word.toLowerCase()}`;
-    }
-
-    function applyStarUI(saved) {
-        if (!favoriteBtn || !isFavoritedInput) return;
+    function drawStar() {
+        const saved = isSaved(currentWord());
         favoriteBtn.classList.toggle("favorited", saved);
-        favoriteBtn.setAttribute("aria-pressed", saved ? "true" : "false");
-        isFavoritedInput.value = saved ? "true" : "false";
-
-        const icon = favoriteBtn.querySelector(".star-icon");
-        const text = favoriteBtn.querySelector(".star-text");
-        if (icon) icon.textContent = saved ? "★" : "☆";
-        if (text) text.textContent = saved ? "Saved" : "Save";
+        favoriteBtn.setAttribute("aria-pressed", String(saved));
+        favoriteBtn.querySelector(".star-icon").textContent = saved ? "★" : "☆";
+        favoriteBtn.querySelector(".star-text").textContent = saved ? "Saved" : "Save";
     }
 
-    // Record initial server state for the rendered translation (if any)
-    const initialPair = getCurrentPair();
-    if (initialPair.word && initialPair.meaning) {
-        serverFavoriteState.set(
-            makeWordKey(initialPair),
-            form.dataset.initialFavorited === "true"
-        );
-    }
+    async function translate() {
+        const key = inputKey();
+        if (translating || key === shownKey || !sourceText.value.trim() || !liveUrl) return;
 
-    // ------------------------------------------------------------------
-    // 1. Debounced & Coalesced Save Queue (+ keepalive exit flush)
-    // ------------------------------------------------------------------
-    async function flushPendingSaves(useKeepalive = false) {
-        clearTimeout(saveTimer);
-        saveTimer = null;
-
-        if (pendingSaves.size === 0 || !syncUrl) {
-            updateQueueLabel();
-            return;
-        }
-
-        const batchEntries = Array.from(pendingSaves.entries());
-        const payload = {
-            items: batchEntries.map(([, item]) => item),
-        };
-
-        // Clear optimistically before request; restore on failure
-        pendingSaves.clear();
-        updateQueueLabel();
-        setStatus("Syncing...", "pending");
-
+        translating = true;
+        let failed = false;
         try {
-            const response = await fetch(syncUrl, {
-                method: "POST",
-                keepalive: useKeepalive,
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest",
-                },
-                body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            batchEntries.forEach(([key, item]) => {
-                serverFavoriteState.set(key, item.is_favorited);
-            });
-            setStatus("Synced");
-        } catch (err) {
-            console.error("Failed to sync saved words:", err);
-            batchEntries.forEach(([key, item]) => {
-                if (!pendingSaves.has(key)) pendingSaves.set(key, item);
-            });
-            updateQueueLabel();
-            setStatus("Sync failed", "error");
-        }
-    }
-
-    if (favoriteBtn && isFavoritedInput) {
-        favoriteBtn.addEventListener("click", () => {
-            const nextSaved = !favoriteBtn.classList.contains("favorited");
-            applyStarUI(nextSaved);
-
-            // Pop animation
-            favoriteBtn.classList.remove("is-pop");
-            void favoriteBtn.offsetWidth;
-            favoriteBtn.classList.add("is-pop");
-
-            const pair = getCurrentPair();
-            if (!pair.word || !pair.meaning) {
-                showToast(nextSaved ? "Marked to save after translating" : "Save removed");
-                return;
+            let data = cache.get(key);
+            if (!data) {
+                stateText.textContent = "Translating…";
+                data = await post(liveUrl, {
+                    text: sourceText.value, from: sourceLang.value, to: targetLang.value,
+                });
+                cache.set(key, data);
             }
-
-            if (!syncUrl) {
-                // Standard Django POST mode: hidden input is already updated
-                setStatus(nextSaved ? "Will save on submit" : "Ready", nextSaved ? "pending" : "ready");
-                return;
+            // Ignore the answer if the box was cleared or the languages changed.
+            const [from, to] = JSON.parse(key);
+            if (sourceText.value.trim() && from === sourceLang.value && to === targetLang.value) {
+                targetText.value = data.translate;
+                shownKey = key;
+                const word = (from === "en" ? JSON.parse(key)[2] : data.translate).trim().toLowerCase();
+                known.set(word, data.saved);
+                showError("");
+                drawStar();
             }
-
-            const key = makeWordKey(pair);
-            const knownServerState = serverFavoriteState.get(key);
-
-            // Coalesce: if user toggled back to what server already has, cancel update
-            if (knownServerState === nextSaved) {
-                pendingSaves.delete(key);
-            } else {
-                pendingSaves.set(key, { ...pair, is_favorited: nextSaved });
-            }
-
-            updateQueueLabel();
-
-            clearTimeout(saveTimer);
-            if (pendingSaves.size > 0) {
-                setStatus("Pending sync", "pending");
-                saveTimer = setTimeout(() => flushPendingSaves(false), SAVE_DEBOUNCE_MS);
-            } else {
-                setStatus("Synced");
-            }
-        });
-    }
-
-    // Backup flush if user closes/switches tab during debounce window
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden" && pendingSaves.size > 0) {
-            flushPendingSaves(true);
-        }
-    });
-    window.addEventListener("pagehide", () => {
-        if (pendingSaves.size > 0) {
-            flushPendingSaves(true);
-        }
-    });
-
-    // ------------------------------------------------------------------
-    // 2. Live Translation (Debounce + AbortController + Client Cache)
-    //    Activates automatically once data-live-url is set on <form>
-    // ------------------------------------------------------------------
-    async function runLiveTranslate() {
-        if (!liveUrl) return;
-
-        const text = sourceText.value.trim();
-        const from = sourceLang.value;
-        const to = targetLang.value;
-        const cacheKey = `${from}:${to}:${text.toLowerCase()}`;
-
-        if (!text) {
-            targetText.value = "";
-            translateStateText.textContent = "";
-            lastTranslatedKey = "";
-            return;
-        }
-
-        if (cacheKey === lastTranslatedKey) return;
-
-        // Serve from client cache instantly if available
-        if (translationCache.has(cacheKey)) {
-            targetText.value = translationCache.get(cacheKey);
-            lastTranslatedKey = cacheKey;
-            translateStateText.textContent = "Cached";
-            return;
-        }
-
-        // Cancel any previous in-flight request to avoid race conditions
-        if (activeTranslateController) {
-            activeTranslateController.abort();
-        }
-        activeTranslateController = new AbortController();
-
-        targetText.classList.add("is-loading");
-        translateStateText.textContent = "Translating...";
-
-        try {
-            const response = await fetch(liveUrl, {
-                method: "POST",
-                signal: activeTranslateController.signal,
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest",
-                },
-                body: JSON.stringify({ text, from, to }),
-            });
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            const translated = data.translate || "";
-
-            translationCache.set(cacheKey, translated);
-            targetText.value = translated;
-            lastTranslatedKey = cacheKey;
-            translateStateText.textContent = "";
-        } catch (err) {
-            if (err.name === "AbortError") return; // Expected when user keeps typing
-            console.error("Live translate error:", err);
-            translateStateText.textContent = "Press Translate to retry";
+        } catch (error) {
+            failed = true;
+            showError("Translation is unavailable. Keep typing to try again.");
         } finally {
-            targetText.classList.remove("is-loading");
+            translating = false;
+            stateText.textContent = "";
+            // Text typed while we were waiting still needs translating.
+            if (!failed && inputKey() !== key) requestTranslation();
         }
     }
 
-    function scheduleLiveTranslate() {
-        if (!liveUrl) return;
-        clearTimeout(liveTimer);
-        liveTimer = setTimeout(runLiveTranslate, TRANSLATE_DEBOUNCE_MS);
+    async function flushSaves(leaving = false) {
+        if (!pending.size || !saveUrl || (sending.size && !leaving)) return;
+
+        const batch = new Map([...pending].slice(0, 20));
+        batch.forEach((_, word) => pending.delete(word));
+        sending = batch;
+        let failed = false;
+        try {
+            const items = [...batch].map(([word, saved]) => ({ word, saved }));
+            await post(saveUrl, { items }, leaving);
+            batch.forEach((saved, word) => known.set(word, saved));
+        } catch (error) {
+            failed = true;
+            batch.forEach((saved, word) => {
+                if (!pending.has(word)) pending.set(word, saved);
+            });
+            showToast("Couldn't save. Retrying shortly.");
+        } finally {
+            sending = new Map();
+            drawStar();
+            if (failed) setTimeout(requestSave, RETRY_DELAY);
+            else if (pending.size) requestSave();
+        }
     }
 
-    // ------------------------------------------------------------------
-    // 3. Language Controls, Swap, Clear, Copy, Keyboard Shortcut
-    // ------------------------------------------------------------------
-    sourceLang.addEventListener("change", () => {
-        if (sourceLang.value === targetLang.value) {
-            targetLang.value = sourceLang.value === "en" ? "fa" : "en";
-            updateDirection(targetLang, targetText, targetLangBadge);
+    function refresh() {
+        for (const [select, box, badge] of [
+            [sourceLang, sourceText, $("sourceLangBadge")],
+            [targetLang, targetText, $("targetLangBadge")],
+        ]) {
+            const fa = select.value === "fa";
+            box.lang = select.value;
+            box.dir = fa ? "rtl" : "ltr";
+            badge.textContent = fa ? "Persian" : "English";
         }
-        updateDirection(sourceLang, sourceText, sourceLangBadge);
-        scheduleLiveTranslate();
-    });
-
-    targetLang.addEventListener("change", () => {
-        if (targetLang.value === sourceLang.value) {
-            sourceLang.value = targetLang.value === "en" ? "fa" : "en";
-            updateDirection(sourceLang, sourceText, sourceLangBadge);
-        }
-        updateDirection(targetLang, targetText, targetLangBadge);
-        scheduleLiveTranslate();
-    });
-
-    if (swapBtn) {
-        swapBtn.addEventListener("click", () => {
-            swapBtn.classList.toggle("is-rotated");
-
-            const prevFrom = sourceLang.value;
-            sourceLang.value = targetLang.value;
-            targetLang.value = prevFrom;
-
-            const prevSourceText = sourceText.value;
-            sourceText.value = targetText.value;
-            targetText.value = prevSourceText;
-
-            updateDirection(sourceLang, sourceText, sourceLangBadge);
-            updateDirection(targetLang, targetText, targetLangBadge);
-            updateCharCount();
-            scheduleLiveTranslate();
-        });
-    }
-
-    sourceText.addEventListener("input", () => {
-        updateCharCount();
-        scheduleLiveTranslate();
-    });
-
-    // Ctrl + Enter (or Cmd + Enter) submits form
-    sourceText.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-            e.preventDefault();
-            form.submit();
-        }
-    });
-
-    if (clearSourceBtn) {
-        clearSourceBtn.addEventListener("click", () => {
-            sourceText.value = "";
+        $("sourceCharCount").textContent = sourceText.value.length;
+        if (!sourceText.value.trim()) {
             targetText.value = "";
-            translateStateText.textContent = "";
-            lastTranslatedKey = "";
-            applyStarUI(false);
-            updateCharCount();
-            sourceText.focus();
-        });
+            shownKey = "";
+            showError("");
+        }
+        drawStar();
+        requestTranslation();
     }
 
-    if (copyTargetBtn) {
-        copyTargetBtn.addEventListener("click", async () => {
-            const text = targetText.value.trim();
-            if (!text) {
-                showToast("Nothing to copy yet");
-                return;
-            }
-            try {
-                await navigator.clipboard.writeText(text);
-                showToast("Translation copied!");
-            } catch {
-                showToast("Could not copy text");
-            }
-        });
-    }
+    sourceText.addEventListener("input", refresh);
+    sourceLang.addEventListener("change", () => {
+        targetLang.value = sourceLang.value === "en" ? "fa" : "en";
+        refresh();
+    });
+    targetLang.addEventListener("change", () => {
+        sourceLang.value = targetLang.value === "en" ? "fa" : "en";
+        refresh();
+    });
+    $("swapLangBtn").addEventListener("click", (event) => {
+        event.currentTarget.classList.toggle("is-rotated");
+        [sourceLang.value, targetLang.value] = [targetLang.value, sourceLang.value];
+        if (targetText.value) sourceText.value = targetText.value.slice(0, 1000);
+        targetText.value = "";
+        shownKey = "";
+        refresh();
+    });
+    $("clearSourceBtn").addEventListener("click", () => {
+        sourceText.value = "";
+        refresh();
+        sourceText.focus();
+    });
+    $("copyTargetBtn").addEventListener("click", async () => {
+        if (!targetText.value.trim()) return showToast("Nothing to copy yet");
+        try {
+            await navigator.clipboard.writeText(targetText.value);
+            showToast("Translation copied!");
+        } catch {
+            showToast("Could not copy text");
+        }
+    });
+    favoriteBtn.addEventListener("click", () => {
+        const word = currentWord();
+        if (!word) return showToast("Wait for the translation first");
+        if (word.length > MAX_WORD) return showToast("Only words and short phrases can be saved");
 
-    // Initialize UI
-    updateDirection(sourceLang, sourceText, sourceLangBadge);
-    updateDirection(targetLang, targetText, targetLangBadge);
-    updateCharCount();
+        const next = !isSaved(word);
+        const settled = sending.has(word) ? sending.get(word) : known.get(word);
+        if (next === settled) pending.delete(word);  // toggled back: nothing to send
+        else pending.set(word, next);
+        drawStar();
+        requestSave();
+    });
+
+    // Stop a plain form submit; translation is automatic.
+    form.addEventListener("submit", (event) => event.preventDefault());
+    window.addEventListener("pagehide", () => flushSaves(true));
+
+    refresh();
 })();

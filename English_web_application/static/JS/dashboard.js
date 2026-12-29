@@ -201,3 +201,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 });
+
+/* Avatar dropdown menu (safe on child pages without #userMenu) */
+(function () {
+    "use strict";
+
+    const menu = document.getElementById("userMenu");
+    const btn = document.getElementById("userMenuBtn");
+    const dropdown = document.getElementById("avatarDropdown");
+    if (!menu || !btn || !dropdown) return;
+
+    function setOpen(open) {
+        dropdown.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(dropdown.hidden);
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!dropdown.hidden && !menu.contains(e.target)) {
+            setOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !dropdown.hidden) {
+            setOpen(false);
+            btn.focus();
+        }
+    });
+})();

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Dashboard - English Learning App</title>
+    <title>{% block title %}Neon Dashboard - English Learning App{% endblock %}</title>
     <meta name="description" content="Track your English learning progress, vocabulary, and daily streaks.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
     <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
@@ -20,13 +20,13 @@
                 <div class="logo-icon">⚡</div>
                 <span class="brand-title">LinguaNeon</span>
             </div>
-            
+
             <nav class="sidebar-nav">
-                <a href="#" class="nav-item active">
+                <a href="{% url 'Dashboard:dashboard' %}" class="nav-item active">
                     <span class="nav-icon">📊</span>
                     <span>Dashboard</span>
                 </a>
-                <a href="{%url 'Lesson:lesson'%}" class="nav-item">
+                <a href="{% url 'Lesson:lesson' %}" class="nav-item">
                     <span class="nav-icon">📚</span>
                     <span>Lessons</span>
                 </a>
@@ -53,9 +53,9 @@
             </nav>
 
             <div class="sidebar-footer">
-                <form method = "POST" action = "{% url 'Account:sign_out' %}">
+                <form method="POST" action="{% url 'Account:sign_out' %}">
                     {% csrf_token %}
-                    <button type = "submit" class="logout-btn">
+                    <button type="submit" class="logout-btn">
                         <span class="nav-icon">🚪</span>
                         <span>Sign Out</span>
                     </button>
@@ -73,16 +73,68 @@
                     <h1>Welcome back, {{ full_name }} 👋</h1>
                     <p>Keep your momentum going. You're on a roll!</p>
                 </div>
+
                 <div class="user-profile">
+                    {% if is_premium %}
+                    <span class="premium-btn is-active" aria-label="Premium active">
+                        <span class="premium-icon">✦</span>
+                        <span>Premium Active</span>
+                    </span>
+                    {% else %}
                     <a href="#" class="premium-btn">
                         <span class="premium-icon">✦</span>
                         <span>Premium</span>
                     </a>
+                    {% endif %}
+
                     <div class="streak-badge">
-                        <span>🔥 14 Day Streak</span>
+                        <span>🔥 {{ streak }} Day Streak</span>
                     </div>
-                    <div class="user-avatar">
-                        <span>A</span>
+
+                    <!-- Interactive Avatar Dropdown Menu -->
+                    <div class="user-menu" id="userMenu">
+                        <button
+                            type="button"
+                            class="user-avatar"
+                            id="userMenuBtn"
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            aria-controls="avatarDropdown"
+                            aria-label="Open account menu"
+                        >
+                            <span>{{ avatar_initial }}</span>
+                        </button>
+
+                        <div class="avatar-dropdown" id="avatarDropdown" role="menu" hidden>
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-avatar">{{ avatar_initial }}</div>
+                                <div class="dropdown-user-meta">
+                                    <strong class="dropdown-user-name">{{ full_name }}</strong>
+                                    <span class="dropdown-user-email">{{ email }}</span>
+                                </div>
+                            </div>
+
+                            <div class="dropdown-divider"></div>
+
+                            <a href="#" class="dropdown-item" role="menuitem">
+                                <span class="dropdown-icon">⚙️</span>
+                                <span>Settings</span>
+                            </a>
+                            <a href="#" class="dropdown-item" role="menuitem">
+                                <span class="dropdown-icon">🌐</span>
+                                <span>Language</span>
+                            </a>
+
+                            <div class="dropdown-divider"></div>
+
+                            <form method="POST" action="{% url 'Account:sign_out' %}" class="dropdown-logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item dropdown-logout" role="menuitem">
+                                    <span class="dropdown-icon">🚪</span>
+                                    <span>Sign Out</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -92,28 +144,28 @@
                 <div class="stat-card">
                     <div class="stat-icon">🎯</div>
                     <div class="stat-details">
-                        <span class="stat-value">B2</span>
+                        <span class="stat-value">{{ level }}</span>
                         <span class="stat-label">Current Level</span>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">📖</div>
                     <div class="stat-details">
-                        <span class="stat-value">482</span>
+                        <span class="stat-value">{{ learned_words }}</span>
                         <span class="stat-label">Words Learned</span>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">⏱️</div>
                     <div class="stat-details">
-                        <span class="stat-value">18.5 hrs</span>
+                        <span class="stat-value">{{ hours_spent }} hrs</span>
                         <span class="stat-label">Time Spent</span>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">⚡</div>
                     <div class="stat-details">
-                        <span class="stat-value">1,450 XP</span>
+                        <span class="stat-value">{{ xp }} XP</span>
                         <span class="stat-label">Total Points</span>
                     </div>
                 </div>
@@ -127,10 +179,10 @@
                     <div class="dash-card daily-goal-card">
                         <div class="card-header">
                             <h3>Daily Goal</h3>
-                            <span class="goal-count">30 / 50 XP Today</span>
+                            <span class="goal-count">{{ daily_xp }} / {{ daily_goal }} XP Today</span>
                         </div>
                         <div class="progress-bar-container">
-                            <div class="progress-bar" style="width: 60%;"></div>
+                            <div class="progress-bar" style="width: {{ daily_goal_percent }}%;"></div>
                         </div>
                     </div>
 
@@ -144,10 +196,10 @@
                             <h4>Business Idioms & Expressions</h4>
                             <p>Master 10 essential phrasal verbs used in professional settings.</p>
                         </div>
-                        <button type="button" class="btn dash-btn">
+                        <a href="{% url 'Lesson:lesson' %}" class="btn dash-btn" style="display:inline-block;text-decoration:none;">
                             <span class="btn-text">Resume Lesson</span>
                             <span class="btn-glow"></span>
-                        </button>
+                        </a>
                     </div>
 
                     <!-- Recommended Practice -->
@@ -189,23 +241,25 @@
                         </div>
                     </div>
 
-                    <!-- Weekly Progress Chart Placeholder -->
+                    <!-- Weekly Activity Chart -->
                     <div class="dash-card activity-card">
                         <h3>Weekly Activity</h3>
                         <div class="chart-mock">
-                            <div class="chart-bar" style="--height: 40%;" data-day="M"></div>
-                            <div class="chart-bar" style="--height: 70%;" data-day="T"></div>
-                            <div class="chart-bar" style="--height: 90%;" data-day="W"></div>
-                            <div class="chart-bar" style="--height: 60%;" data-day="T"></div>
-                            <div class="chart-bar" style="--height: 100%;" data-day="F"></div>
-                            <div class="chart-bar" style="--height: 30%;" data-day="S"></div>
-                            <div class="chart-bar" style="--height: 80%;" data-day="S"></div>
+                            {% for bar in weekly_activity %}
+                            <div
+                                class="chart-bar{% if bar.is_today %} is-today{% endif %}"
+                                style="--height: {{ bar.height }}%;"
+                                data-day="{{ bar.day }}"
+                                title="{{ bar.date|date:'M j' }}: {{ bar.xp }} XP"
+                            ></div>
+                            {% endfor %}
                         </div>
                     </div>
                 </aside>
             </div>
         </main>
         {% endblock %}
+
         <!-- Glow Orbs in Background -->
         <div class="background-effects">
             <div class="glow-orb glow-orb-1"></div>

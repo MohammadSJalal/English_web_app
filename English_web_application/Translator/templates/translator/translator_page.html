@@ -69,39 +69,19 @@
                     <h1>Translate Studio 🌐</h1>
                     <p>Translate seamlessly between English and Persian and save words to your review deck.</p>
                 </div>
-                <div class="user-profile">
-                    <span class="tr-status-pill" id="syncStatusPill" aria-live="polite">
-                        <span class="tr-status-dot"></span>
-                        <span id="syncStatusText">Ready</span>
-                    </span>
-                </div>
             </header>
 
             <section class="dash-card tr-studio">
-                <form
-                    method="POST"
-                    class="translator-form"
-                    id="translatorForm"
-                    data-initial-favorited="{% if is_favorited %}true{% else %}false{% endif %}"
-                    data-sync-url=""
-                    data-live-url=""
-                >
+                {% url 'Translator:live' as live_url %}
+                {% url 'Translator:save' as save_url %}
+                <form method="POST" class="translator-form" id="translatorForm"
+                      data-live-url="{{ live_url }}" data-save-url="{{ save_url }}">
                     {% csrf_token %}
 
-                    <!-- Hidden input preserves standard POST compatibility -->
-                    <input
-                        type="hidden"
-                        name="is_favorited"
-                        id="isFavorited"
-                        value="{% if is_favorited %}true{% else %}false{% endif %}"
-                    >
-
-                    {% if error %}
-                        <div class="tr-alert" role="alert">
-                            <span class="tr-alert-icon">!</span>
-                            <span>{{ error }}</span>
-                        </div>
-                    {% endif %}
+                    <div class="tr-alert" id="trError" role="alert" {% if not error %}style="display: none"{% endif %}>
+                        <span class="tr-alert-icon">!</span>
+                        <span id="trErrorText">{{ error }}</span>
+                    </div>
 
                     <!-- Integrated Language Toolbar -->
                     <div class="tr-toolbar">
@@ -165,7 +145,6 @@
                                 <span class="tr-char-count">
                                     <span id="sourceCharCount">0</span> / 1000
                                 </span>
-                                <span class="tr-hint">Ctrl + Enter to translate</span>
                             </div>
                         </div>
 
@@ -187,15 +166,9 @@
                                         Copy
                                     </button>
 
-                                    <button
-                                        type="button"
-                                        class="tr-star-btn{% if is_favorited %} favorited{% endif %}"
-                                        id="favoriteBtn"
-                                        aria-pressed="{% if is_favorited %}true{% else %}false{% endif %}"
-                                        aria-label="Save word to review deck"
-                                    >
-                                        <span class="star-icon">{% if is_favorited %}★{% else %}☆{% endif %}</span>
-                                        <span class="star-text">{% if is_favorited %}Saved{% else %}Save{% endif %}</span>
+                                    <button type="button" class="tr-star-btn" id="favoriteBtn" aria-pressed="false" aria-label="Save word to review deck">
+                                        <span class="star-icon">☆</span>
+                                        <span class="star-text">Save</span>
                                     </button>
                                 </div>
                             </div>
@@ -212,20 +185,8 @@
 
                             <div class="tr-pane-foot">
                                 <span class="tr-live-note" id="translateStateText"></span>
-                                <span class="tr-queue-note" id="pendingQueueText"></span>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Bottom Action Bar -->
-                    <div class="tr-action-bar">
-                        <p class="tr-action-hint">
-                            Saved words are automatically debounced so rapid toggling won't overload the server.
-                        </p>
-                        <button type="submit" class="btn dash-btn tr-submit-btn">
-                            <span class="btn-text">Translate</span>
-                            <span class="btn-glow"></span>
-                        </button>
                     </div>
                 </form>
             </section>

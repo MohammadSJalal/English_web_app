@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'Vocabulary',
     'Dashboard',
     'Lesson',
+    'DB'
 ]
 
 AUTHENTICATION_BACKENDS = [
