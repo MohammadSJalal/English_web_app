@@ -9,6 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
     <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/account_panel.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -51,16 +52,6 @@
                     <span>Leaderboard</span>
                 </a>
             </nav>
-
-            <div class="sidebar-footer">
-                <form method="POST" action="{% url 'Account:sign_out' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-btn">
-                        <span class="nav-icon">🚪</span>
-                        <span>Sign Out</span>
-                    </button>
-                </form>
-            </div>
         </aside>
         {% endblock %}
 
@@ -75,67 +66,21 @@
                 </div>
 
                 <div class="user-profile">
-                    {% if is_premium %}
-                    <span class="premium-btn is-active" aria-label="Premium active">
-                        <span class="premium-icon">✦</span>
-                        <span>Premium Active</span>
-                    </span>
-                    {% else %}
-                    <a href="#" class="premium-btn">
-                        <span class="premium-icon">✦</span>
-                        <span>Premium</span>
-                    </a>
-                    {% endif %}
-
                     <div class="streak-badge">
                         <span>🔥 {{ streak }} Day Streak</span>
                     </div>
 
-                    <!-- Interactive Avatar Dropdown Menu -->
-                    <div class="user-menu" id="userMenu">
-                        <button
-                            type="button"
-                            class="user-avatar"
-                            id="userMenuBtn"
-                            aria-haspopup="menu"
-                            aria-expanded="false"
-                            aria-controls="avatarDropdown"
-                            aria-label="Open account menu"
-                        >
-                            <span>{{ avatar_initial }}</span>
-                        </button>
-
-                        <div class="avatar-dropdown" id="avatarDropdown" role="menu" hidden>
-                            <div class="dropdown-user-info">
-                                <div class="dropdown-avatar">{{ avatar_initial }}</div>
-                                <div class="dropdown-user-meta">
-                                    <strong class="dropdown-user-name">{{ full_name }}</strong>
-                                    <span class="dropdown-user-email">{{ email }}</span>
-                                </div>
-                            </div>
-
-                            <div class="dropdown-divider"></div>
-
-                            <a href="#" class="dropdown-item" role="menuitem">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Settings</span>
-                            </a>
-                            <a href="#" class="dropdown-item" role="menuitem">
-                                <span class="dropdown-icon">🌐</span>
-                                <span>Language</span>
-                            </a>
-
-                            <div class="dropdown-divider"></div>
-
-                            <form method="POST" action="{% url 'Account:sign_out' %}" class="dropdown-logout-form">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item dropdown-logout" role="menuitem">
-                                    <span class="dropdown-icon">🚪</span>
-                                    <span>Sign Out</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                    <button
+                        type="button"
+                        class="user-avatar"
+                        id="accountBtn"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-controls="accountPanel"
+                        aria-label="Open account panel"
+                    >
+                        <span>{{ avatar_initial }}</span>
+                    </button>
                 </div>
             </header>
 
@@ -258,6 +203,57 @@
                 </aside>
             </div>
         </main>
+        {% endblock %}
+
+        <!-- Account Panel: opens over the page from the avatar -->
+        {% block account_panel %}
+        <div class="account-panel" id="accountPanel" hidden>
+            <div class="account-backdrop" data-close></div>
+
+            <aside class="account-sheet" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+                <div class="account-head">
+                    <div class="account-avatar">{{ avatar_initial }}</div>
+                    <div class="account-meta">
+                        <strong id="accountTitle">{{ full_name }}</strong>
+                        <span>{{ email }}</span>
+                    </div>
+                    <button type="button" class="account-close" data-close aria-label="Close account panel">×</button>
+                </div>
+
+                <div class="account-section">
+                    {% if is_premium %}
+                    <span class="premium-btn is-active account-premium" aria-label="Premium active">
+                        <span class="premium-icon">✦</span>
+                        <span>Premium Active</span>
+                    </span>
+                    {% else %}
+                    <a href="#" class="premium-btn account-premium">
+                        <span class="premium-icon">✦</span>
+                        <span>Upgrade to Premium</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <nav class="account-section account-links">
+                    <a href="#" class="account-item">
+                        <span class="account-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="account-item">
+                        <span class="account-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+
+                <form method="POST" action="{% url 'Account:sign_out' %}" class="account-section account-signout">
+                    {% csrf_token %}
+                    <button type="submit" class="account-item account-logout">
+                        <span class="account-icon">🚪</span>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </aside>
+        </div>
         {% endblock %}
 
         <!-- Glow Orbs in Background -->

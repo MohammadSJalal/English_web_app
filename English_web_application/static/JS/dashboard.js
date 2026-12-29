@@ -202,35 +202,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-/* Avatar dropdown menu (safe on child pages without #userMenu) */
+/* Account panel (opens from the avatar; safe on pages without it) */
 (function () {
     "use strict";
 
-    const menu = document.getElementById("userMenu");
-    const btn = document.getElementById("userMenuBtn");
-    const dropdown = document.getElementById("avatarDropdown");
-    if (!menu || !btn || !dropdown) return;
+    const panel = document.getElementById("accountPanel");
+    const openBtn = document.getElementById("accountBtn");
+    if (!panel || !openBtn) return;
 
-    function setOpen(open) {
-        dropdown.hidden = !open;
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
+    const sheet = panel.querySelector(".account-sheet");
+    let lastFocus = null;
+
+    function focusables() {
+        return [...sheet.querySelectorAll("a[href], button:not([disabled])")];
     }
 
-    btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setOpen(dropdown.hidden);
-    });
-
-    document.addEventListener("click", (e) => {
-        if (!dropdown.hidden && !menu.contains(e.target)) {
-            setOpen(false);
+    function setOpen(open) {
+        if (open) {
+            lastFocus = document.activeElement;
+            panel.hidden = false;
+            requestAnimationFrame(() => panel.classList.add("is-open"));
+            document.body.classList.add("account-open");
+            openBtn.setAttribute("aria-expanded", "true");
+            focusables()[0]?.focus();
+        } else {
+            panel.classList.remove("is-open");
+            document.body.classList.remove("account-open");
+            openBtn.setAttribute("aria-expanded", "false");
+            const finish = () => { panel.hidden = true; };
+            // Wait for the slide-out, or hide at once if motion is off.
+            sheet.addEventListener("transitionend", finish, { once: true });
+            setTimeout(finish, 350);
+            (lastFocus || openBtn).focus();
         }
+    }
+
+    openBtn.addEventListener("click", () => setOpen(panel.hidden));
+
+    panel.addEventListener("click", (event) => {
+        if (event.target.closest("[data-close]")) setOpen(false);
     });
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !dropdown.hidden) {
+    document.addEventListener("keydown", (event) => {
+        if (panel.hidden) return;
+        if (event.key === "Escape") {
             setOpen(false);
-            btn.focus();
+        } else if (event.key === "Tab") {
+            // Keep keyboard focus inside the panel while it is open.
+            const items = focusables();
+            const first = items[0], last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         }
     });
 })();
