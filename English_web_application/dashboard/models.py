@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-
+from django.core.validators import MaxValueValidator, MinValueValidator
 
 class UserProfile(models.Model):
     LEVEL_CHOICES = [
@@ -61,3 +61,35 @@ class Activity(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} · {self.date} ({self.xp_earned} XP)"
+
+
+class UserSettings(models.Model):
+    """User-editable learning preferences (separate from plan entitlements)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="settings",
+    )
+
+    # Leitner formula: days = clamp(base ** (count + prize / count - penalty), 1, 365)
+    base = models.FloatField(
+        default=2.0,
+        validators=[MinValueValidator(1.1), MaxValueValidator(5.0)],
+    )
+    prize = models.FloatField(
+        default=1.0,
+        validators=[MinValueValidator(0.0), MaxValueValidator(5.0)],
+    )
+    penalty = models.FloatField(
+        default=1.0,
+        validators=[MinValueValidator(0.0), MaxValueValidator(5.0)],
+    )
+
+    max_review = models.PositiveIntegerField(
+        default=20,
+        validators=[MinValueValidator(1), MaxValueValidator(200)],
+    )
+
+    def __str__(self) -> str:
+        return f"Settings({self.user})"

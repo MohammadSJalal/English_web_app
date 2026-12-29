@@ -1,0 +1,282 @@
+/* =========================================================
+   LinguaNeon Settings Page
+   Matches dashboard.css glassmorphism & neon tokens
+   ========================================================= */
+
+.set-grid,
+.set-grid * {
+    box-sizing: border-box;
+}
+
+.set-back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(17, 24, 39, 0.7);
+    color: #a5b4fc;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.set-back-link:hover {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: rgba(99, 102, 241, 0.45);
+    color: #fff;
+}
+
+/* Banners */
+.set-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.set-banner.is-success {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+}
+
+.set-banner.is-error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+}
+
+/* Form Layout */
+.set-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+}
+
+.set-three-col {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.set-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.set-field label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #d1d5db;
+}
+
+.set-input {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(11, 15, 25, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f9fafb;
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.set-input:focus {
+    outline: none;
+    border-color: rgba(99, 102, 241, 0.75);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.set-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.76rem;
+    color: #9ca3af;
+}
+
+.set-handle-preview {
+    color: #c4b5fd;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+}
+
+.set-error {
+    color: #fca5a5;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.set-formula-text {
+    margin: 0 0 1.15rem;
+    color: #9ca3af;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.set-formula-text code {
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    color: #c7d2fe;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+}
+
+.set-submit-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+}
+
+.set-save-btn {
+    margin-top: 0;
+    min-width: 170px;
+}
+
+/* Plan & Limits Card */
+.set-plan-card.is-premium {
+    border-color: rgba(251, 191, 36, 0.35);
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.08);
+}
+
+.set-plan-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d1d5db;
+}
+
+.set-plan-badge.is-premium {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+}
+
+.set-limits-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.set-limits-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #9ca3af;
+}
+
+.set-limits-list strong {
+    color: #fff;
+}
+
+.set-usage-item {
+    display: block !important;
+    margin-top: -0.3rem;
+}
+
+.set-ok {
+    color: #34d399 !important;
+}
+
+.set-locked {
+    color: #fbbf24 !important;
+}
+
+.set-upgrade-btn {
+    margin-top: 1.15rem;
+    width: 100%;
+    justify-content: center;
+}
+
+/* Live Formula Preview Table */
+.set-preview-note {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #34d399;
+}
+
+.set-table-wrap {
+    overflow-x: auto;
+}
+
+.set-preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.set-preview-table th,
+.set-preview-table td {
+    padding: 0.5rem 0.4rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.set-preview-table th {
+    color: #9ca3af;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.set-preview-table tr:last-child td {
+    border-bottom: none;
+}
+
+.set-day-pill {
+    display: inline-block;
+    min-width: 50px;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.set-day-pill.is-know {
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+}
+
+.set-day-pill.is-dont {
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+}
+
+.set-clamp-caption {
+    margin: 0.75rem 0 0;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+@media (max-width: 720px) {
+    .set-field-grid,
+    .set-three-col {
+        grid-template-columns: 1fr;
+    }
+
+    .set-save-btn {
+        width: 100%;
+    }
+}

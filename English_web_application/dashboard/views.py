@@ -7,6 +7,16 @@ from django.utils import timezone
 from Vocabulary.models import UserVoc
 from .models import Activity, UserProfile
 
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import IntegrityError
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views import View
+
+from Vocabulary.scheduling import build_interval_preview
+from .forms import UserSettingsForm
+from .models import UserSettings
+from .permissions import get_user_limits
 LEARNED_COUNT = 8
 DAY_LETTERS = ("M", "T", "W", "T", "F", "S", "S")
 
@@ -69,3 +79,65 @@ def dashboard(request):
         "weekly_activity": weekly_activity,
     }
     return render(request, "Dashboard/dashboard.html", context)
+
+
+class SettingsView(LoginRequiredMixin, View):
+    template_name = "Dashboard/settings.html"
+    login_url = "Account:sign_in"
+
+    def _build_context(self, request, form, user_settings, *, saved: bool = False):
+        limits = get_user_limits(request.user)
+        saved_words_count = UserVoc.objects.filter(user_id=request.user).count()
+        vocab_limit = limits["vocab_limit"]
+
+        vocab_usage_percent = 0
+        if vocab_limit and vocab_limit > 0:
+            vocab_usage_percent = min(100, round((saved_words_count / vocab_limit) * 100))
+
+        return {
+            "form": form,
+            "limits": limits,
+            "saved": saved,
+            "saved_words_count": saved_words_count,
+            "vocab_usage_percent": vocab_usage_percent,
+            "preview_rows": build_interval_preview(user_settings),
+        }
+
+    def get(self, request, *args, **kwargs):
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        user_settings, _ = UserSettings.objects.get_or_create(user=request.user)
+        form = UserSettingsForm(
+            user=request.user,
+            profile=profile,
+            user_settings=user_settings,
+        )
+        saved = request.GET.get("saved") == "1"
+        return render(
+            request,
+            self.template_name,
+            self._build_context(request, form, user_settings, saved=saved),
+        )
+
+    def post(self, request, *args, **kwargs):
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        user_settings, _ = UserSettings.objects.get_or_create(user=request.user)
+        form = UserSettingsForm(
+            request.POST,
+            user=request.user,
+            profile=profile,
+            user_settings=user_settings,
+        )
+
+        if form.is_valid():
+            try:
+                form.save()
+                return redirect(f"{reverse('Dashboard:settings')}?saved=1")
+            except IntegrityError:
+                form.add_error("username", "This username is already taken.")
+
+        return render(
+            request,
+            self.template_name,
+            self._build_context(request, form, user_settings, saved=False),
+            status=400,
+        )

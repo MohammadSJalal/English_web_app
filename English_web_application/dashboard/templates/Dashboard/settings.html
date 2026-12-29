@@ -1,0 +1,364 @@
+{% extends 'Dashboard/dashboard.html' %}
+{% load static %}
+
+{% block title %}Settings - LinguaNeon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CSS/settings.css' %}">
+{% endblock %}
+
+{% block sliderbar %}
+<aside class="sidebar">
+    <div class="brand-header">
+        <div class="logo-icon">⚡</div>
+        <span class="brand-title">LinguaNeon</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{% url 'Dashboard:dashboard' %}" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="{% url 'Lesson:lesson' %}" class="nav-item">
+            <span class="nav-icon">📚</span>
+            <span>Lessons</span>
+        </a>
+        <a href="{% url 'Translator:translator_page' %}" class="nav-item">
+            <span class="nav-icon">🌐</span>
+            <span>Translate</span>
+        </a>
+        <a href="{% url 'Vocabulary:leitner' %}" class="nav-item">
+            <span class="nav-icon">🔤</span>
+            <span>Vocabulary</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🎧</span>
+            <span>Listening</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🗣️</span>
+            <span>Speaking</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🏆</span>
+            <span>Leaderboard</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{% url 'Account:sign_out' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <span class="nav-icon">🚪</span>
+                <span>Sign Out</span>
+            </button>
+        </form>
+    </div>
+</aside>
+{% endblock %}
+
+{% block main_content %}
+<main class="dashboard-main">
+    <header class="top-bar">
+        <div class="welcome-text">
+            <h1>Settings ⚙️</h1>
+            <p>Customize your public handle, daily goal, and spaced-repetition formula.</p>
+        </div>
+        <div class="user-profile">
+            <a href="{% url 'Dashboard:dashboard' %}" class="set-back-link">← Dashboard</a>
+        </div>
+    </header>
+
+    {% if saved %}
+    <div class="set-banner is-success" role="status">
+        <span>✓</span>
+        <span>Your settings have been saved.</span>
+    </div>
+    {% endif %}
+
+    {% if form.errors %}
+    <div class="set-banner is-error" role="alert">
+        <span>⚠</span>
+        <span>Please fix the highlighted fields below and try again.</span>
+    </div>
+    {% endif %}
+
+    <div class="content-grid set-grid">
+        <!-- Left Column: Editable Preferences -->
+        <section class="main-column">
+            <form method="POST" class="set-form" id="settingsForm" novalidate>
+                {% csrf_token %}
+
+                <!-- Profile Identity Card -->
+                <div class="dash-card set-card">
+                    <div class="card-header">
+                        <h3>Profile &amp; Daily Goal</h3>
+                        <span class="tag neon-tag">Editable</span>
+                    </div>
+
+                    <div class="set-field-grid">
+                        <div class="set-field">
+                            <label for="id_full_name">Display Name</label>
+                            <input
+                                type="text"
+                                id="id_full_name"
+                                name="full_name"
+                                class="set-input"
+                                maxlength="150"
+                                value="{{ form.full_name.value|default:'' }}"
+                                placeholder="Your display name"
+                            >
+                            {% if form.full_name.errors %}
+                            <span class="set-error">{{ form.full_name.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="set-field">
+                            <label for="id_username">Public Handle</label>
+                            <input
+                                type="text"
+                                id="id_username"
+                                name="username"
+                                class="set-input"
+                                maxlength="30"
+                                required
+                                autocapitalize="none"
+                                spellcheck="false"
+                                value="{{ form.username.value|default:'' }}"
+                                placeholder="ali_r"
+                            >
+                            <div class="set-hint">
+                                <span>3–30 chars: a–z, 0–9, _</span>
+                                <span class="set-handle-preview" id="usernamePreview"></span>
+                            </div>
+                            {% if form.username.errors %}
+                            <span class="set-error">{{ form.username.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="set-field">
+                            <label for="id_daily_goal">Daily XP Goal</label>
+                            <input
+                                type="number"
+                                id="id_daily_goal"
+                                name="daily_goal"
+                                class="set-input"
+                                min="1"
+                                max="1000"
+                                step="1"
+                                required
+                                value="{{ form.daily_goal.value|default:'50' }}"
+                            >
+                            <span class="set-hint">Allowed: 1 – 1000 XP</span>
+                            {% if form.daily_goal.errors %}
+                            <span class="set-error">{{ form.daily_goal.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="set-field">
+                            <label for="id_max_review">Cards per Session</label>
+                            <input
+                                type="number"
+                                id="id_max_review"
+                                name="max_review"
+                                class="set-input"
+                                min="1"
+                                max="200"
+                                step="1"
+                                required
+                                value="{{ form.max_review.value|default:'20' }}"
+                            >
+                            <span class="set-hint">Allowed: 1 – 200 cards</span>
+                            {% if form.max_review.errors %}
+                            <span class="set-error">{{ form.max_review.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leitner Formula Card -->
+                <div class="dash-card set-card">
+                    <div class="card-header">
+                        <h3>Leitner Formula</h3>
+                        <button type="button" class="btn-sm" id="resetFormulaBtn">
+                            Reset Defaults
+                        </button>
+                    </div>
+
+                    <p class="set-formula-text">
+                        Next interval = clamp(
+                        <code>base<sup>count + prize</sup></code> if known,
+                        <code>base<sup>max(0, count − penalty)</sup></code> if forgotten,
+                        <strong>1 – 365 days</strong>)
+                    </p>
+
+                    <div class="set-field-grid set-three-col">
+                        <div class="set-field">
+                            <label for="id_base">Base</label>
+                            <input
+                                type="number"
+                                id="id_base"
+                                name="base"
+                                class="set-input"
+                                min="1.1"
+                                max="5.0"
+                                step="0.1"
+                                required
+                                value="{{ form.base.value|default:'2.0' }}"
+                            >
+                            <span class="set-hint">1.1 – 5.0</span>
+                            {% if form.base.errors %}
+                            <span class="set-error">{{ form.base.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="set-field">
+                            <label for="id_prize">Prize (+)</label>
+                            <input
+                                type="number"
+                                id="id_prize"
+                                name="prize"
+                                class="set-input"
+                                min="0"
+                                max="5.0"
+                                step="0.1"
+                                required
+                                value="{{ form.prize.value|default:'1.0' }}"
+                            >
+                            <span class="set-hint">0.0 – 5.0</span>
+                            {% if form.prize.errors %}
+                            <span class="set-error">{{ form.prize.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="set-field">
+                            <label for="id_penalty">Penalty (−)</label>
+                            <input
+                                type="number"
+                                id="id_penalty"
+                                name="penalty"
+                                class="set-input"
+                                min="0"
+                                max="5.0"
+                                step="0.1"
+                                required
+                                value="{{ form.penalty.value|default:'1.0' }}"
+                            >
+                            <span class="set-hint">0.0 – 5.0</span>
+                            {% if form.penalty.errors %}
+                            <span class="set-error">{{ form.penalty.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="set-submit-row">
+                        <button type="submit" class="btn dash-btn set-save-btn">
+                            <span class="btn-text">Save Changes</span>
+                            <span class="btn-glow"></span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Right Column: Read-Only Plan & Live Formula Preview -->
+        <aside class="right-column">
+            <!-- Read-Only Plan & Limits Card -->
+            <div class="dash-card set-plan-card{% if limits.is_premium %} is-premium{% endif %}">
+                <div class="card-header">
+                    <h3>Plan &amp; Limits</h3>
+                    {% if limits.is_premium %}
+                    <span class="set-plan-badge is-premium">✦ {{ limits.plan_name }} Active</span>
+                    {% else %}
+                    <span class="set-plan-badge">{{ limits.plan_name }}</span>
+                    {% endif %}
+                </div>
+
+                <ul class="set-limits-list">
+                    <li>
+                        <span>Saved Vocabulary</span>
+                        <strong>
+                            {{ saved_words_count }} /
+                            {% if limits.vocab_limit %}{{ limits.vocab_limit }}{% else %}Unlimited{% endif %}
+                        </strong>
+                    </li>
+                    {% if limits.vocab_limit %}
+                    <li class="set-usage-item">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ vocab_usage_percent }}%;"></div>
+                        </div>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <span>Lessons Access</span>
+                        {% if limits.can_access_lessons %}
+                        <strong class="set-ok">Unlocked</strong>
+                        {% else %}
+                        <strong class="set-locked">Premium Only</strong>
+                        {% endif %}
+                    </li>
+                    <li>
+                        <span>Activity History</span>
+                        <strong>
+                            {% if limits.activity_history_days %}
+                                Last {{ limits.activity_history_days }} days
+                            {% else %}
+                                All days
+                            {% endif %}
+                        </strong>
+                    </li>
+                </ul>
+
+                {% if not limits.is_premium %}
+                <a href="#" class="premium-btn set-upgrade-btn">
+                    <span class="premium-icon">✦</span>
+                    <span>Upgrade to Premium</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Live Leitner Preview Table -->
+            <div class="dash-card set-preview-card">
+                <div class="card-header">
+                    <h3>Formula Preview</h3>
+                    <span class="set-preview-note">Live</span>
+                </div>
+
+                <div class="set-table-wrap">
+                    <table class="set-preview-table">
+                        <thead>
+                            <tr>
+                                <th>Count</th>
+                                <th>I Know</th>
+                                <th>I Don't Know</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewTableBody">
+                            {% for row in preview_rows %}
+                            <tr>
+                                <td>{{ row.count }}</td>
+                                <td>
+                                    <span class="set-day-pill is-know">
+                                        {{ row.know_days }}d{% if row.know_clamped %}*{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="set-day-pill is-dont">
+                                        {{ row.dont_days }}d{% if row.dont_clamped %}*{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="set-clamp-caption">* Clamped to 1 – 365 days for safety.</p>
+            </div>
+        </aside>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'JS/settings.js' %}"></script>
+{% endblock %}
