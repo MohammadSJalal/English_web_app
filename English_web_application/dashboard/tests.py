@@ -15,6 +15,7 @@ User = get_user_model()
 class DashboardModelTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
+            username="model_tester",
             email="model@example.com",
             password="StrongPassword123!",
             full_name="Model Tester",
@@ -49,11 +50,13 @@ class DashboardViewTests(TestCase):
         self.today = timezone.localdate()
 
         self.user = User.objects.create_user(
+            username="ali_rezaei",
             email="ali@example.com",
             password="StrongPassword123!",
             full_name="Ali Rezaei",
         )
         self.other_user = User.objects.create_user(
+            username="other_user",
             email="other@example.com",
             password="StrongPassword123!",
             full_name="Other User",
@@ -84,14 +87,15 @@ class DashboardViewTests(TestCase):
         self.assertEqual(response.context["daily_goal"], 50)
         self.assertEqual(response.context["daily_goal_percent"], 0)
         self.assertFalse(response.context["is_premium"])
-        self.assertContains(response, 'id="userMenuBtn"')
-        self.assertContains(response, 'id="avatarDropdown"')
+        self.assertContains(response, 'id="accountBtn"')
+        self.assertContains(response, 'id="accountPanel"')
         self.assertContains(response, "Settings")
-        self.assertContains(response, "Language")
+        self.assertContains(response, "Sign Out")
         self.assertNotContains(response, "Premium Active")
 
     def test_dashboard_fallbacks_to_email_prefix_when_full_name_blank(self):
         blank_user = User.objects.create_user(
+            username="zara_user",
             email="zara@example.com",
             password="StrongPassword123!",
             full_name="",
@@ -193,15 +197,22 @@ class DashboardViewTests(TestCase):
             signup_url,
             {
                 "fullname": "New Learner",
+                "username": "new_learner",
                 "email": "newlearner@example.com",
                 "password": "StrongPassword123!",
                 "confirmPassword": "StrongPassword123!",
             },
         )
 
-        self.assertRedirects(response, self.url)
+        self.assertRedirects(
+            response,
+            reverse("Account:verify_email"),
+            fetch_redirect_response=False,
+        )
 
         new_user = User.objects.get(email="newlearner@example.com")
+        self.assertFalse(new_user.is_active)
+        self.assertFalse(new_user.is_email_verified)
         profile = UserProfile.objects.get(user=new_user)
         self.assertEqual(profile.level, "A1")
         self.assertEqual(profile.xp, 0)

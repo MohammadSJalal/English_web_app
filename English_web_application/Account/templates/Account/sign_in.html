@@ -4,36 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Minimalist Login Form</title>
-    <meta name="description" content="Dark-theme login form with glowing neon accents, parallax orbs and crisp focus states.">
-    <meta name="author" content="Aigars Silkalns / Colorlib">
-    <link rel="canonical" href="https://preview.colorlib.com/theme/login-forms/forms/neon/">
+    <title>Sign In - LinguaNeon</title>
+    <meta name="description" content="Sign in to your LinguaNeon English learning account.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Neon Minimalist Login Form">
-    <meta property="og:description" content="Dark-theme login form with glowing neon accents, parallax orbs and crisp focus states.">
-    <meta property="og:url" content="https://preview.colorlib.com/theme/login-forms/forms/neon/">
-    <meta property="og:image" content="https://preview.colorlib.com/theme/login-forms/assets/screenshots/neon.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Neon Minimalist Login Form">
-    <meta name="twitter:description" content="Dark-theme login form with glowing neon accents, parallax orbs and crisp focus states.">
-    <meta name="twitter:image" content="https://preview.colorlib.com/theme/login-forms/assets/screenshots/neon.png">
     <link rel="stylesheet" href= "{% static 'CSS/sign_up_in_style.css' %}">
 </head>
 <body>
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">
+                <span class="brand-pill">LinguaNeon</span>
                 <div class="logo-icon">⚡</div>
                 <h2>Sign In</h2>
                 <p>Access your account</p>
             </div>
 
+            {% if error %}<div class="server-error-banner" role="alert">{{ error }}</div>{% endif %}
+
             <form class="login-form" method = "POST" id="loginForm" novalidate >
                 {% csrf_token %}
                 <div class="form-group">
                     <div class="input-wrapper">
-                        <input type="email" id="email" name="email" required autocomplete="email">
+                        <input type="email" id="email" name="email" value="{{ email|default:'' }}" required autocomplete="email">
                         <label for="email">Email</label>
                         <span class="input-line"></span>
                     </div>
@@ -44,14 +36,11 @@
                     <div class="input-wrapper password-wrapper">
                         <input type="password" id="password" name="password" required autocomplete="current-password">
                         <label for="password">Password</label>
-                        <button type="button" class="password-toggle" id="passwordToggle" aria-label="Toggle password visibility">
+                        <button type="button" class="password-toggle" id="passwordToggle" aria-label="Toggle password visibility" aria-pressed="false">
                             <span class="toggle-icon"></span>
                         </button>
                         <span class="input-line"></span>
                     </div>
-                    {% if error is not None %}
-                        <p class=".error-message.show">{{ error }}</p>
-                    {% endif %}
                     <span class="error-message" id="passwordError"></span>
                 </div>
 

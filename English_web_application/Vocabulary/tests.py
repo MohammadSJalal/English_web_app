@@ -17,11 +17,13 @@ class LeitnerViewTests(TestCase):
         self.today = timezone.localdate()
 
         self.user = User.objects.create_user(
+            username="test_learner",
             email="learner@example.com",
             password="StrongPassword123!",
             full_name="Test Learner",
         )
         self.other_user = User.objects.create_user(
+            username="other_learner",
             email="other@example.com",
             password="StrongPassword123!",
             full_name="Other Learner",

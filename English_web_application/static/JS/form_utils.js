@@ -14,6 +14,30 @@ class Form_utils {
         return { isValid: true };
     }
 
+    static validateUsername(value) {
+        const username = (value || '').trim().toLowerCase();
+        if (!username) {
+            return { isValid: false, message: 'Username is required' };
+        }
+        if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+            return { isValid: false, message: 'Username must be 3–30 characters using lowercase letters, numbers, and underscores' };
+        }
+        if (new Set([
+            'admin', 'administrator', 'api', 'dashboard', 'db', 'home', 'lesson',
+            'lessons', 'linguaneon', 'root', 'settings', 'support', 'system',
+            'translator', 'vocabulary',
+        ]).has(username)) {
+            return { isValid: false, message: 'This username is reserved. Please choose another.' };
+        }
+        return { isValid: true };
+    }
+
+    static validateRequiredPassword(value) {
+        return value
+            ? { isValid: true }
+            : { isValid: false, message: 'Password is required' };
+    }
+
     static validatePassword(value) {
         if (!value) {
             return { isValid: false, message: 'Password is required' };
@@ -27,12 +51,36 @@ class Form_utils {
         return { isValid: true };
     }
 
+    static getPasswordStrength(value) {
+        if (!value) return 0;
+        let level = 1;
+        if (value.length >= 8) level += 1;
+        if (/[a-z]/.test(value) && /[A-Z]/.test(value)) level += 1;
+        if (/\d/.test(value)) level += 1;
+        return level;
+    }
+
+    static setupPasswordStrength(passwordInput, meterEl) {
+        if (!passwordInput || !meterEl) return;
+        const update = () => {
+            const level = Form_utils.getPasswordStrength(passwordInput.value);
+            meterEl.dataset.level = String(level);
+            const label = meterEl.querySelector('.strength-label');
+            if (label) {
+                label.textContent = ['No password', 'Very weak', 'Weak', 'Good', 'Strong'][level];
+            }
+        };
+        update();
+        passwordInput.addEventListener('input', update);
+    }
+
     static showError(fieldName, message, formGroupSelector = '.form-group') {
         const field = document.getElementById(fieldName);
         if (!field) return;
         const formGroup = field.closest(formGroupSelector);
         const errorElement = document.getElementById(fieldName + 'Error');
 
+        field.setAttribute('aria-invalid', 'true');
         if (formGroup) formGroup.classList.add('error');
         if (errorElement) {
             errorElement.textContent = message;
@@ -51,6 +99,7 @@ class Form_utils {
         const formGroup = field.closest(formGroupSelector);
         const errorElement = document.getElementById(fieldName + 'Error');
 
+        field.setAttribute('aria-invalid', 'false');
         if (formGroup) formGroup.classList.remove('error');
         if (errorElement) {
             errorElement.classList.remove('show');
@@ -63,7 +112,7 @@ class Form_utils {
         const wrapper = field?.closest('.input-wrapper');
         if (!wrapper) return;
 
-        wrapper.style.borderColor = '#22c55e';
+        wrapper.style.borderColor = '#10b981';
         setTimeout(() => { wrapper.style.borderColor = ''; }, 2000);
     }
 
@@ -83,16 +132,20 @@ class Form_utils {
     static showNotification(message, type = 'info', container = null) {
         const target = container || document.querySelector('form');
         if (!target) return;
+        const existing = target.querySelector('.notification');
+        if (existing?.dataset.message === message && existing.classList.contains(type)) return;
+        existing?.remove();
 
         const palette = {
             error:   { bg: 'rgba(239, 68, 68, 0.1)', border: 'rgba(239, 68, 68, 0.3)', text: '#ef4444' },
-            success: { bg: 'rgba(34, 197, 94, 0.1)', border: 'rgba(34, 197, 94, 0.3)', text: '#22c55e' },
-            info:    { bg: 'rgba(6, 182, 212, 0.1)', border: 'rgba(6, 182, 212, 0.3)', text: '#06b6d4' },
+            success: { bg: 'rgba(16, 185, 129, 0.1)', border: 'rgba(16, 185, 129, 0.3)', text: '#10b981' },
+            info:    { bg: 'rgba(99, 102, 241, 0.1)', border: 'rgba(99, 102, 241, 0.3)', text: '#a5b4fc' },
         };
         const c = palette[type] || palette.info;
 
         const wrapper = document.createElement('div');
         wrapper.className = `notification ${type}`;
+        wrapper.dataset.message = message;
         wrapper.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
         const inner = document.createElement('div');
@@ -122,9 +175,12 @@ class Form_utils {
     static setupFloatingLabels(form) {
         if (!form) return;
         form.querySelectorAll('input').forEach(input => {
+            if (input.type === 'checkbox' || input.type === 'hidden') return;
             const sync = () => input.classList.toggle('has-value', input.value.trim() !== '');
             sync();
             input.addEventListener('input', sync);
+            input.addEventListener('change', sync);
+            input.addEventListener('blur', sync);
         });
     }
 
@@ -133,11 +189,12 @@ class Form_utils {
         toggleButton.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
             passwordInput.type = isPassword ? 'text' : 'password';
-            const eyeIcon = toggleButton.querySelector('.eye-icon');
-            eyeIcon?.classList.toggle('show-password', isPassword);
+            const toggleIcon = toggleButton.querySelector('.toggle-icon');
+            toggleIcon?.classList.toggle('show-password', isPassword);
+            toggleButton.setAttribute('aria-pressed', String(isPassword));
 
-            toggleButton.style.transform = 'scale(0.9)';
-            setTimeout(() => { toggleButton.style.transform = 'scale(1)'; }, 150);
+            toggleButton.style.scale = '0.9';
+            setTimeout(() => { toggleButton.style.scale = ''; }, 150);
 
             passwordInput.focus();
         });
@@ -177,6 +234,31 @@ class Form_utils {
         `;
         document.head.appendChild(style);
     }
+
+    static initCardAndOrbs(cardSelector) {
+        const card = document.querySelector(cardSelector);
+        if (card && !card.dataset.entranceInitialized) {
+            card.dataset.entranceInitialized = 'true';
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(24px)';
+            requestAnimationFrame(() => {
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            });
+        }
+
+        if (document.documentElement.dataset.orbParallaxInitialized) return;
+        document.documentElement.dataset.orbParallaxInitialized = 'true';
+        document.addEventListener('mousemove', (event) => {
+            const x = (event.clientX / window.innerWidth - 0.5) * 18;
+            const y = (event.clientY / window.innerHeight - 0.5) * 18;
+            document.querySelectorAll('.glow-orb').forEach((orb, index) => {
+                const speed = (index + 1) * 0.35;
+                orb.style.translate = `${x * speed}px ${y * speed}px`;
+            });
+        });
+    }
 }
 
 // Base class for every login form. Subclasses override hooks like `decorate`,
@@ -186,6 +268,9 @@ Form_utils.LoginFormBase = class LoginFormBase {
     constructor(options = {}) {
         this.formId = options.formId || 'loginForm';
         this.form = document.getElementById(this.formId);
+        this.cardSelector = options.cardSelector || '.login-card, .form-card, .auth-card, .signin-card';
+        Form_utils.addSharedAnimations();
+        Form_utils.initCardAndOrbs(this.cardSelector);
         if (!this.form) return;
 
         this.submitBtn = options.submitButtonSelector
@@ -196,7 +281,6 @@ Form_utils.LoginFormBase = class LoginFormBase {
             document.getElementById('passwordToggle') ||
             this.form.querySelector('.password-toggle');
         this.successMessage = document.getElementById('successMessage');
-        this.cardSelector = options.cardSelector || '.login-card, .form-card, .auth-card, .signin-card';
         this.formGroupSelector = options.formGroupSelector || '.form-group';
         this.hideOnSuccess = options.hideOnSuccess || [];
         this.redirectMessage = options.redirectMessage || null;
@@ -211,7 +295,6 @@ Form_utils.LoginFormBase = class LoginFormBase {
     }
 
     init() {
-        Form_utils.addSharedAnimations();
         Form_utils.setupFloatingLabels(this.form);
         Form_utils.setupPasswordToggle(this.passwordInput, this.passwordToggle);
         this.bindCoreEvents();
@@ -222,6 +305,14 @@ Form_utils.LoginFormBase = class LoginFormBase {
 
     bindCoreEvents() {
         this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+        window.addEventListener('pageshow', () => {
+            this.isSubmitting = false;
+            if (this.submitBtn) {
+                this.submitBtn.disabled = false;
+                this.submitBtn.classList.remove('loading');
+                this.submitBtn.removeAttribute('aria-busy');
+            }
+        });
 
         Object.keys(this.validators).forEach(name => {
             const field = document.getElementById(name);
@@ -296,16 +387,25 @@ Form_utils.LoginFormBase = class LoginFormBase {
 
     // ---- lifecycle ----
     handleSubmit(e) {
-        if (this.isSubmitting) return;
+        if (this.isSubmitting) {
+            e.preventDefault();
+            return;
+        }
         if (!this.validateForm()) {
             e.preventDefault();   // invalid — stay on page, show inline errors
             this.shakeForm();
+            return;
         }
-        // valid — do nothing: let the browser submit the real POST to Django
+        this.isSubmitting = true;
+        if (this.submitBtn) {
+            this.submitBtn.classList.add('loading');
+            this.submitBtn.disabled = true;
+            this.submitBtn.setAttribute('aria-busy', 'true');
+        }
     }
 
     validateForm() {
-        return Object.keys(this.validators).every(name => this.validateField(name));
+        return Object.keys(this.validators).map(name => this.validateField(name)).every(Boolean);
     }
 
     validateField(name) {

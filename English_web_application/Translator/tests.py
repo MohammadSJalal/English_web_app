@@ -13,6 +13,7 @@ class TranslatorViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(
+            username="translator_tester",
             email="translator@example.com",
             password="StrongPassword123!",
             full_name="Translator Tester",

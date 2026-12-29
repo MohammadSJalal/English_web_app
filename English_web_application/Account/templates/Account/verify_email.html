@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - LinguaNeon</title>
+    <meta name="description" content="Verify your email address to activate your LinguaNeon account.">
+    <link rel="stylesheet" href="{% static 'CSS/sign_up_in_style.css' %}">
+</head>
+<body>
+    <div class="login-container">
+        <main class="login-card">
+            <header class="login-header">
+                <span class="brand-pill">LinguaNeon</span>
+                <div class="logo-icon">⚡</div>
+                <h2>Verify your email</h2>
+                <p>Enter the 6-digit code we sent to {{ email }}. It expires in 5 minutes.</p>
+            </header>
+
+            {% if error %}<div class="server-error-banner" role="alert">{{ error }}</div>{% endif %}
+            {% if info %}<div class="server-info-banner" role="status" style="margin-bottom: 22px; padding: 12px 14px; border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; background: rgba(99, 102, 241, 0.1); color: #a5b4fc; font-size: 0.9rem;">{{ info }}</div>{% endif %}
+
+            <form class="login-form" id="verifyEmailForm" method="post" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <input type="text" id="code" name="code" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="one-time-code" aria-describedby="codeError">
+                        <label for="code">6-digit verification code</label>
+                        <span class="input-line"></span>
+                    </div>
+                    <span class="error-message" id="codeError"></span>
+                </div>
+                <button type="submit" class="login-btn">
+                    <span class="btn-text">Verify Email</span>
+                    <span class="btn-loader"></span>
+                    <span class="btn-glow"></span>
+                </button>
+            </form>
+
+            <form class="message-actions" method="post" action="{% url 'Account:resend_verification' %}">
+                {% csrf_token %}
+                <button type="submit" class="message-btn">Resend Code</button>
+            </form>
+        </main>
+
+        <div class="background-effects">
+            <div class="glow-orb glow-orb-1"></div>
+            <div class="glow-orb glow-orb-2"></div>
+            <div class="glow-orb glow-orb-3"></div>
+        </div>
+    </div>
+
+    <script src="{% static 'JS/form_utils.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Form_utils.addSharedAnimations();
+            Form_utils.initCardAndOrbs('.login-card');
+            Form_utils.setupFloatingLabels(document.getElementById('verifyEmailForm'));
+        });
+    </script>
+</body>
+</html>

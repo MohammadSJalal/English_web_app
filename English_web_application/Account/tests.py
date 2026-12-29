@@ -1,7 +1,8 @@
 from django.test import TestCase
 from django.conf import settings
 from requests import session
-from Account.models import User
+from django.db import IntegrityError
+from Account.models import EmailVerificationCode, User
 from unittest import mock
 from django.contrib.auth import BACKEND_SESSION_KEY, SESSION_KEY
 from django.contrib.auth import SESSION_KEY as AUTH_SESSION_KEY
@@ -28,7 +29,7 @@ class BaseAuthTest(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.test_user = User.objects.create_user(username='sajede jalal', email='sajedejalal1387@gmail.com', password='Sj12369874$#@!')
+        cls.test_user = User.objects.create_user(username='sajede_jalal', email='sajedejalal1387@gmail.com', password='Sj12369874$#@!')
 
     def setUp(self):
         self.client.login(email = "sajedejalal1387@gmail.com",password = "Sj12369874$#@!")
@@ -38,6 +39,7 @@ class BaseAuthTest(TestCase):
 
 
 
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class SignUpViewTests(TestCase):
     """
     Tests for Account.views.sign_up.
@@ -50,9 +52,10 @@ class SignUpViewTests(TestCase):
     SIGN_UP_URL = "/Account/sign_up/"
     VALID_PAYLOAD = {
         "fullname": "Test User",
+        "username": "test_user",
         "email": "test@example.com",
-        "password": "s3cret-pass",
-        "confirmPassword": "s3cret-pass",
+        "password": "TestPassword123!",
+        "confirmPassword": "TestPassword123!",
     }
 
     # ---------------------------------------------------------------
@@ -113,6 +116,7 @@ class SignUpViewTests(TestCase):
     def test_duplicate_email_rejected(self):
         User.objects.create_user(
             email=self.VALID_PAYLOAD["email"],
+            username="existing_user",
             password="p",
             full_name="Existing",
         )
@@ -135,6 +139,7 @@ class SignUpViewTests(TestCase):
         """
         User.objects.create_user(
             email="TEST@example.com",
+            username="existing_user",
             password="p",
             full_name="Existing",
         )
@@ -150,19 +155,23 @@ class SignUpViewTests(TestCase):
           - the pre-check says 'email is free'
           - the DB says 'no it isn't'
 
-        We patch QuerySet.exists() to always return False, then post.
+        We bypass the pre-checks and make persistence raise an integrity error.
         The view should catch IntegrityError and render the error page
         instead of returning a 500.
         """
         User.objects.create_user(
             email=self.VALID_PAYLOAD["email"],
+            username="existing_user",
             password="p",
             full_name="Existing",
         )
         with mock.patch(
             "django.db.models.query.QuerySet.exists",
             return_value=False,
-        ):
+        ), mock.patch(
+            "django.db.models.query.QuerySet.first",
+            return_value=None,
+        ), mock.patch.object(User, "save", side_effect=IntegrityError):
             response = self.client.post(self.SIGN_UP_URL, self.VALID_PAYLOAD)
 
         self.assertEqual(response.status_code, 200)
@@ -181,6 +190,11 @@ class SignUpViewTests(TestCase):
 
         user = User.objects.get(email=self.VALID_PAYLOAD["email"])
         self.assertEqual(user.full_name, self.VALID_PAYLOAD["fullname"])
+        self.assertEqual(user.username, self.VALID_PAYLOAD["username"])
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.is_email_verified)
+        self.assertEqual(EmailVerificationCode.objects.filter(user=user).count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_successful_signup_hashes_password(self):
         self.client.post(self.SIGN_UP_URL, self.VALID_PAYLOAD)
@@ -192,30 +206,23 @@ class SignUpViewTests(TestCase):
         self.assertNotEqual(user.password, self.VALID_PAYLOAD["password"])
         self.assertTrue(user.check_password(self.VALID_PAYLOAD["password"]))
 
-    def test_successful_signup_logs_user_in(self):
-        self.client.post(self.SIGN_UP_URL, self.VALID_PAYLOAD)
-
-        # Session keys written by django.contrib.auth.login()
-        self.assertIn(SESSION_KEY, self.client.session)
-        self.assertIn(BACKEND_SESSION_KEY, self.client.session)
-
+    def test_signup_waits_for_email_verification_before_login(self):
+        response = self.client.post(self.SIGN_UP_URL, self.VALID_PAYLOAD)
         user = User.objects.get(email=self.VALID_PAYLOAD["email"])
-        self.assertEqual(int(self.client.session[SESSION_KEY]), user.pk)
-
-        # Crucially: the backend stored in the session must be one
-        # that's actually configured. If you delete a backend from
-        # settings while old sessions reference it, get_user() breaks.
-        self.assertIn(
-            self.client.session[BACKEND_SESSION_KEY],
-            settings.AUTHENTICATION_BACKENDS,
+        self.assertRedirects(
+            response,
+            reverse("Account:verify_email"),
+            fetch_redirect_response=False,
         )
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        self.assertEqual(self.client.session["pending_verification_user_id"], user.pk)
 
     def test_successful_signup_redirects_to_dashboard(self):
         response = self.client.post(self.SIGN_UP_URL, self.VALID_PAYLOAD)
 
         self.assertRedirects(
             response,
-            reverse("Dashboard:dashboard"),
+            reverse("Account:verify_email"),
             fetch_redirect_response=False,  # don't follow; just check Location
         )
 
@@ -225,6 +232,7 @@ class SignUpViewTests(TestCase):
 
 
 
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class SignInViewTests(TestCase):
     """
     Tests for Account.views.sign_in.
@@ -242,9 +250,12 @@ class SignInViewTests(TestCase):
         # One real user per test. TestCase rolls back the transaction
         # after each method, so this row never leaks into the next test.
         self.user = User.objects.create_user(
+            username="test_learner",
             email=self.EMAIL,
             password=self.PASSWORD,
             full_name="Test User",
+            is_active=True,
+            is_email_verified=True,
         )
 
     # ---------------------------------------------------------------
@@ -269,8 +280,8 @@ class SignInViewTests(TestCase):
             self.SIGN_IN_URL,
             {"email": self.EMAIL, "password": "wrong-password"},
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Invalid email or password")
+        self.assertEqual(response.status_code, 401)
+        self.assertContains(response, "Invalid email or password", status_code=401)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_unknown_email_rejected(self):
@@ -278,7 +289,7 @@ class SignInViewTests(TestCase):
             self.SIGN_IN_URL,
             {"email": "nobody@example.com", "password": self.PASSWORD},
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 401)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_error_message_does_not_reveal_which_field_failed(self):
@@ -294,8 +305,10 @@ class SignInViewTests(TestCase):
             self.SIGN_IN_URL,
             {"email": self.EMAIL, "password": "wrong-password"},
         )
-        self.assertContains(bad_email, "Invalid email or password")
-        self.assertContains(bad_password, "Invalid email or password")
+        self.assertEqual(bad_email.status_code, 401)
+        self.assertEqual(bad_password.status_code, 401)
+        self.assertContains(bad_email, "Invalid email or password", status_code=401)
+        self.assertContains(bad_password, "Invalid email or password", status_code=401)
 
     def test_inactive_user_cannot_log_in(self):
         """
@@ -309,7 +322,7 @@ class SignInViewTests(TestCase):
             self.SIGN_IN_URL,
             {"email": self.EMAIL, "password": self.PASSWORD},
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 401)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_missing_fields_rejected(self):
@@ -320,7 +333,7 @@ class SignInViewTests(TestCase):
         ):
             with self.subTest(payload=payload):
                 response = self.client.post(self.SIGN_IN_URL, payload)
-                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.status_code, 401)
                 self.assertNotIn(SESSION_KEY, self.client.session)
 
     # ---------------------------------------------------------------
@@ -337,6 +350,28 @@ class SignInViewTests(TestCase):
             reverse("Dashboard:dashboard"),
             fetch_redirect_response=False,
         )
+
+    def test_valid_unverified_credentials_redirect_to_verification(self):
+        self.user.is_active = False
+        self.user.is_email_verified = False
+        self.user.save(update_fields=["is_active", "is_email_verified"])
+
+        response = self.client.post(
+            self.SIGN_IN_URL,
+            {"email": self.EMAIL, "password": self.PASSWORD},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("Account:verify_email"),
+            fetch_redirect_response=False,
+        )
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        self.assertEqual(
+            self.client.session["pending_verification_user_id"],
+            self.user.pk,
+        )
+        self.assertEqual(EmailVerificationCode.objects.filter(user=self.user).count(), 1)
 
     def test_login_writes_session_keys(self):
         """
@@ -513,9 +548,12 @@ class PasswordResetFlowTests(TestCase):
     def setUp(self):
         self.raw_password = "OldStrongPassword123!"
         self.user = User.objects.create_user(
+            username="learner",
             email="learner@example.com",
             password=self.raw_password,
             full_name="Mohammad Jalal",
+            is_active=True,
+            is_email_verified=True,
         )
         self.forgot_url = reverse("Account:forgot_password")
 
@@ -538,6 +576,10 @@ class PasswordResetFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "Account/message.html")
+        self.assertEqual(
+            response.context["message"],
+            "If an account exists for that email, we have sent a password reset link.",
+        )
         self.assertEqual(len(mail.outbox), 0)
 
     def test_forgot_password_valid_email_sends_reset_link(self):
@@ -548,6 +590,10 @@ class PasswordResetFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "Account/message.html")
+        self.assertEqual(
+            response.context["message"],
+            "If an account exists for that email, we have sent a password reset link.",
+        )
         self.assertEqual(len(mail.outbox), 1)
 
         sent = mail.outbox[0]
@@ -621,8 +667,9 @@ class PasswordResetFlowTests(TestCase):
             },
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "Account/message.html")
+        self.assertEqual(response.status_code, 400)
+        self.assertTemplateUsed(response, "Account/reset_password.html")
+        self.assertContains(response, "Passwords do not match.", status_code=400)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.raw_password))
 
@@ -726,9 +773,9 @@ class PasswordResetFlowTests(TestCase):
                 "password": self.raw_password,
             },
         )
-        self.assertEqual(old_login.status_code, 200)
-        self.assertTemplateUsed(old_login, "Account/message.html")
-        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(old_login.status_code, 401)
+        self.assertTemplateUsed(old_login, "Account/sign_in.html")
+        self.assertContains(old_login, "Invalid email or password.", status_code=401)
 
         # 5. Sign in with NEW password -> must succeed and redirect to Dashboard
         new_login = self.client.post(
@@ -744,3 +791,46 @@ class PasswordResetFlowTests(TestCase):
             fetch_redirect_response=False,
         )
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.pk)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class EmailVerificationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="pending_user",
+            email="pending@example.com",
+            password="PendingPassword123!",
+            is_active=False,
+            is_email_verified=False,
+        )
+        _, self.raw_code = EmailVerificationCode.create_for_user(self.user)
+        session = self.client.session
+        session["pending_verification_user_id"] = self.user.pk
+        session.save()
+        self.verify_url = reverse("Account:verify_email")
+
+    def test_valid_code_verifies_user_and_logs_in(self):
+        response = self.client.post(self.verify_url, {"code": self.raw_code})
+
+        self.assertRedirects(
+            response,
+            reverse("Dashboard:dashboard"),
+            fetch_redirect_response=False,
+        )
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_active)
+        self.assertTrue(self.user.is_email_verified)
+        self.assertIsNotNone(self.user.email_verified_at)
+        self.assertEqual(int(self.client.session[SESSION_KEY]), self.user.pk)
+        self.assertNotIn("pending_verification_user_id", self.client.session)
+
+    def test_invalid_code_increments_attempts_and_keeps_user_pending(self):
+        incorrect_code = "000000" if self.raw_code != "000000" else "000001"
+        response = self.client.post(self.verify_url, {"code": incorrect_code})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Invalid verification code.", status_code=400)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+        otp = EmailVerificationCode.objects.get(user=self.user)
+        self.assertEqual(otp.attempts, 1)
